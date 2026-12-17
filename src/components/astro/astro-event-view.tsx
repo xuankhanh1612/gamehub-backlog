@@ -25,6 +25,8 @@ import { Countdown, useNow, vnDayText, vnText } from './countdown';
 import { EVENT_ICON, bodyLabel, eventTitle } from './labels';
 import { useAstroPresence } from './use-presence';
 
+/** The challenge and event pictures read out no single body (the axes menu is the Solar System page's). */
+const NOOP = () => undefined;
 const Solar3d = dynamic(() => import('@/src/components/journey/solar/solar-3d'), { ssr: false });
 const ShareSheet = dynamic(() => import('@/src/components/share/share-sheet').then((m) => m.ShareSheet), { ssr: false });
 
@@ -108,9 +110,9 @@ export function AstroEventView({ event }: { event: AstroEvent }) {
                 <section className={`${card} p-0 lg:col-start-1 lg:row-span-3 lg:row-start-1`} aria-label={title}>
                     <div className="relative mx-auto aspect-square w-full max-w-[min(100%,calc(100dvh-12rem))] overflow-hidden rounded-2xl bg-slate-950">
                         {show3d ? (
-                            <Solar3d at={sceneAt} mode="easy" states={states} label={title} onReady={onReady} onFail={onFail} />
+                            <Solar3d at={sceneAt} mode="easy" states={states} label={title} onReady={onReady} onFail={onFail} axes={false} selected={null} />
                         ) : (
-                            <SolarMap2d at={sceneAt} orbitsAt={sceneAt} mode="easy" states={states} names={names} label={t('astro.sceneLabel', { time: vnText(sceneAt.toISOString(), locale) })} />
+                            <SolarMap2d at={sceneAt} orbitsAt={sceneAt} mode="easy" states={states} names={names} label={t('astro.sceneLabel', { time: vnText(sceneAt.toISOString(), locale) })} axes={false} selected={null} onSelect={NOOP} />
                         )}
                         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2">
                             <span className="rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white">{t('j2.mode.easy')}</span>
