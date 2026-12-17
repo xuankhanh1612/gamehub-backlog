@@ -3020,8 +3020,6 @@ const ko: Catalogue = {
     "planet.hint":
         "드래그해서 돌리고, 두 손가락이나 스크롤로 확대하세요",
     // ── S9 Xưởng hành tinh (workshop.*) ──
-    "workshop.title":
-        "행성 공방",
     "workshop.canvas":
         "그룹의 3D 행성: 도구를 고른 뒤 행성을 누르세요",
     "workshop.back":
@@ -3034,10 +3032,6 @@ const ko: Catalogue = {
         "이 행성을 찾을 수 없거나 그룹에 속해 있지 않아요.",
     "workshop.err.failed":
         "행성을 불러오지 못했어요. 나중에 다시 시도해 주세요.",
-    "workshop.xp":
-        "그룹 {xp} XP",
-    "workshop.progress":
-        "행성 잠금 해제: {done}/{total}",
     "workshop.viewing":
         "다른 그룹의 행성을 구경하는 중이에요",
     "workshop.saving":
@@ -3054,8 +3048,6 @@ const ko: Catalogue = {
         "열림",
     "workshop.needXp":
         "그룹 {xp} XP 필요",
-    "workshop.lockedTitle":
-        "{name}은(는) 그룹 {xp} XP에 열려요",
     "workshop.missing":
         "그룹은 {have} XP가 있고 {missing} XP가 더 필요해요.",
     "workshop.howTo":
@@ -3070,20 +3062,8 @@ const ko: Catalogue = {
         "행성에 {max}번의 변경이 있어 가득 찼어요. 지우기로 정리한 뒤 추가해요.",
     "workshop.conflict":
         "그룹의 누군가가 방금 저장했어요. 최신 버전을 불러오는 중…",
-    "workshop.slotsFull":
-        "우주 행성 자리 6개를 모두 썼어요.",
-    "workshop.flat":
-        "이 기기에서는 가볍게 HD 이미지를 보여 줘요. 아래 잠금 해제 길은 그룹 공통이에요. 꾸미려면 더 좋은 기기에서 열어 주세요.",
-    "workshop.road":
-        "모든 그룹이 같은 잠금 해제 길, 쉬운 것부터. 그룹 XP는 오르기만 해요: 한 명당 하루 최대 {cap} XP.",
-    "workshop.tab.tools":
-        "도구",
     "workshop.tab.view":
         "시점",
-    "workshop.tab.themes":
-        "테마",
-    "workshop.tab.space":
-        "우주",
     "workshop.tab.world":
         "마을",
     "workshop.tab.road":
@@ -3092,16 +3072,6 @@ const ko: Catalogue = {
         "도구를 고르고 행성을 눌러 놓으세요.",
     "workshop.tools.count":
         "({n}/{max}번)",
-    "workshop.group.nature":
-        "자연과 생명",
-    "workshop.group.sculpt":
-        "지형 다듬기",
-    "workshop.group.village":
-        "마을과 명소",
-    "workshop.group.water":
-        "물과 해안",
-    "workshop.group.weather":
-        "날씨와 하늘",
     "workshop.tool.tree":
         "나무",
     "workshop.tool.house":
@@ -3160,10 +3130,6 @@ const ko: Catalogue = {
         "시간대",
     "workshop.menu.rename":
         "행성 이름 바꾸기",
-    "workshop.menu.themes":
-        "월드 테마",
-    "workshop.menu.coords":
-        "X·Y·Z 좌표 공간",
     "workshop.view.orb":
         "구슬",
     "workshop.view.surface":
@@ -3184,36 +3150,10 @@ const ko: Catalogue = {
         "마을 키우기",
     "workshop.action.tour":
         "30초 둘러보기",
-    "workshop.action.sample":
-        "예시 행성 3개 만들기",
-    "workshop.ring.auto":
-        "테마 고리",
-    "workshop.ring.none":
-        "고리 없음",
-    "workshop.ring.gold":
-        "금빛 고리",
-    "workshop.ring.ice":
-        "얼음 고리",
-    "workshop.ring.saturn":
-        "토성 고리",
-    "workshop.ring.zodiac":
-        "12지 고리",
-    "workshop.slot":
-        "자리 {n}",
     "workshop.soon.multiplayer":
         "그룹과 함께 제설차",
     "workshop.soon.note":
         "그룹 XP가 충분해지면 여기서 그룹 전체를 위한 제설차 방이 열립니다(동시에 최대 4명). 그전에는 누구나 혼자 또는 방 코드로 친구와 제설차를 플레이할 수 있어요.",
-    "workshop.cat.seasons":
-        "사계절",
-    "workshop.cat.elements":
-        "오행",
-    "workshop.cat.zodiac":
-        "12지",
-    "workshop.cat.holidays":
-        "명절",
-    "workshop.cat.planets":
-        "태양계",
     "workshop.nav.spin":
         "행성 돌리기",
     "workshop.nav.orbit":
@@ -3254,46 +3194,6 @@ const ko: Catalogue = {
         "북",
     "workshop.face.bottom":
         "남",
-    "workshop.space.axes":
-        "X·Y·Z 격자와 축",
-    "workshop.space.frameAll":
-        "전체 보기",
-    "workshop.space.slots":
-        "우주 행성 자리",
-    "workshop.space.free":
-        "비어 있음",
-    "workshop.space.create":
-        "새 행성",
-    "workshop.space.name":
-        "행성 이름",
-    "workshop.space.theme":
-        "테마",
-    "workshop.space.ring":
-        "고리",
-    "workshop.space.axis":
-        "{axis} 좌표",
-    "workshop.space.radius":
-        "반지름",
-    "workshop.space.orbit":
-        "중심 (0, 0, 0) 공전",
-    "workshop.space.reseed":
-        "지형 바꾸기 (#{seed})",
-    "workshop.space.createAt":
-        "({x}, {y}, {z})에 만들기",
-    "workshop.space.place":
-        "격자를 눌러 놓기",
-    "workshop.space.placing":
-        "{coord}에 놓는 중 — 다시 누르면 꺼져요",
-    "workshop.space.list":
-        "그룹의 행성 ({n}/{max})",
-    "workshop.space.home":
-        "집으로 (0, 0, 0)",
-    "workshop.space.edit":
-        "편집",
-    "workshop.space.done":
-        "완료",
-    "workshop.space.remove":
-        "{name} 삭제",
     "workshop.rename":
         "이름 바꾸기: {name}",
     "workshop.stats":
@@ -4703,6 +4603,10 @@ const ko: Catalogue = {
         "햇빛은 지구까지 약 8분 걸려요.",
 
     // ── J3 Trang hành trình, chia sẻ, trang chủ: thêm khoá của J3 ngay dưới dòng này ──
+    "j3.week.left":
+        "{days}일 남음 · 이번 주 XP는 우주선도 앞으로 보내요",
+    "j3.week.done":
+        "이번 주 목표 달성! XP는 계속 우주선을 움직여요.",
     "j3.motto":
         "마음속 세계, 머릿속 세계",
     "j3.born":
