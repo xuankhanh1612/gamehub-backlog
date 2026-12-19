@@ -1,12 +1,12 @@
 /**
- * Storyboard và animatic cho phim 30 giây "Chíp và 9KShip" (docs/video/10-chip-quang-cao-30s.md).
+ * Storyboard và animatic cho phim 30 giây "Chip và 9KShip" (docs/video/10-chip-quang-cao-30s.md).
  *
  *   node tools/brand/chipfox-brand/film.cjs
  *     → docs/video/chip-animatic/khung-01.svg … khung-10.svg (storyboard 1600 × 1020)
  *     → docs/video/chip-animatic/animatic.html (một file, chạy thẳng trong trình duyệt, Web Animations)
  *   node tools/brand/chipfox-brand/record.cjs   → quay animatic thành video (Playwright recordVideo)
  *
- * Mọi hình Chíp lấy từ docs/brand/chip-fox/*.svg; 9KShip và người minh hoạ vẽ trong lib.cjs.
+ * Mọi hình Chip lấy từ docs/brand/chip-fox/*.svg; 9KShip và người minh hoạ vẽ trong lib.cjs.
  * Người trong phim là nhân vật hoạt hình tự vẽ, không có thật, không có địa điểm thật.
  */
 const fs = require('fs');
@@ -36,8 +36,8 @@ const tiles = (x, y, s) => {
  */
 const SCENES = [
     {
-        t: '0–3s', vi: 'Chào bạn! Mình là Chíp.', en: "Hi! I'm Chip.",
-        cam: 'Toàn cảnh, đẩy máy chậm vào Chíp',
+        t: '0–3s', vi: 'Chào bạn! Mình là Chip.', en: "Hi! I'm Chip.",
+        cam: 'Toàn cảnh, đẩy máy chậm vào Chip',
         svg: () => skyDay + sun + cloud(260, 150) + cloud(980, 110, 0.8) + hill(700) + at(1060, 250, 2, ship({ stage: 'frame' })) + fox('chip-vay-tay', 420, 300, 520, { id: 'chip' }),
         anims: [['#chip', [{ transform: 'translateY(0)' }, { transform: 'translateY(-26px)' }, { transform: 'translateY(0)' }], { duration: 900, iterations: 3, easing: 'ease-in-out' }]],
     },
@@ -59,7 +59,7 @@ const SCENES = [
         svg: () => skyDay + hill(740, '#86EFAC') + `<rect x="80" y="560" width="620" height="150" rx="40" fill="#FDBA74" stroke="${C.night}" stroke-width="5"/>` +
             placePerson(120, 330, 380, { kind: 'elder', shirt: '#A78BFA', phone: true }) + placePerson(300, 330, 380, { shirt: C.blue, phone: true }) + placePerson(490, 420, 380, { kind: 'child', shirt: C.grass, hair: '#5B3A29', phone: true }) +
             `<g id="sparks">${[0, 1, 2, 3, 4].map((i) => `<path d="${star(760 + i * 90, 420 - i * 40, 16)}" fill="${C.gold}" stroke="${C.night}" stroke-width="2"/>`).join('')}</g>` +
-            at(1120, 200, 2, ship({ stage: 'half' })) + xpBar(820, 70, 600, 0.55),
+            at(1120, 200, 2, ship({ stage: 'half' })) + xpBar(820, 110, 600, 0.55),
         anims: [
             ['#sparks', [{ transform: 'translate(-200px,60px)', opacity: 0 }, { transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(260px,-40px)', opacity: 0 }], { duration: 1500, iterations: 2 }],
             ['#xp', [{ transform: 'scaleX(0.6)' }, { transform: 'scaleX(1)' }], { duration: 2600, fill: 'both', easing: 'ease-out' }],
@@ -68,9 +68,9 @@ const SCENES = [
     {
         t: '9–12s', vi: 'Chạm mình để rủ người thân nhé!', en: 'Tap me to invite your family!',
         cam: 'Cận cảnh hai điện thoại chạm nhau',
-        svg: () => `<rect width="${W}" height="${H}" fill="${C.paper}"/>` + `<g transform="rotate(-8 600 470)">${phone(430, 200, 300, { face: false })}</g><g transform="rotate(8 1000 470)">${phone(870, 200, 300, { face: false })}</g>` +
+        svg: () => `<rect width="${W}" height="${H}" fill="${C.paper}"/>` + `<g transform="rotate(-8 600 470)">${phone(430, 220, 300, { face: false })}</g><g transform="rotate(8 1000 470)">${phone(870, 220, 300, { face: false })}</g>` +
             `<g id="ring">${ripples(800, 400, 170, C.gold)}</g>` + `<g id="hop">${fox('chip-chan-dung', 470, 330, 220)}</g>` +
-            `<text x="800" y="110" font-family="'Be Vietnam Pro',Inter,sans-serif" font-weight="800" font-size="40" fill="${C.night}" text-anchor="middle">Chạm NFC hoặc quét QR</text>`,
+            `<text x="800" y="140" font-family="'Be Vietnam Pro',Inter,sans-serif" font-weight="800" font-size="40" fill="${C.night}" text-anchor="middle">Chạm NFC hoặc quét QR</text>`,
         anims: [
             ['#hop', [{ transform: 'translate(0,0)' }, { transform: 'translate(220px,-180px)' }, { transform: 'translate(440px,0)' }], { duration: 1400, delay: 500, fill: 'both', easing: 'ease-in-out' }],
             ['#ring', [{ transform: 'scale(0.3)', opacity: 1 }, { transform: 'scale(1.2)', opacity: 0 }], { duration: 1000, iterations: 3 }],
@@ -91,7 +91,7 @@ const SCENES = [
     {
         t: '15–18s', vi: 'Xong rồi! 9KShip sẵn sàng.', en: 'Done! The 9KShip is ready.',
         cam: 'Máy hất từ dưới lên thân tàu',
-        svg: () => skyDay + sun + hill(720) + at(880, 120, 2.3, ship({ stage: 'ready', pilot: false }), 'shipBody') + fox('chip-vui-mung', 300, 330, 440, { id: 'chip' }) + xpBar(200, 70, 600, 1) +
+        svg: () => skyDay + sun + hill(720) + at(880, 120, 2.3, ship({ stage: 'ready', pilot: false }), 'shipBody') + fox('chip-vui-mung', 300, 330, 440, { id: 'chip' }) + xpBar(200, 110, 600, 1) +
             `<g id="confetti">${Array.from({ length: 24 }, (_, i) => `<path d="${star(120 + ((i * 263) % 1360), 120 + ((i * 97) % 300), 10 + (i % 3) * 5)}" fill="${[C.gold, C.coral, C.blue, C.orange][i % 4]}"/>`).join('')}</g>`,
         anims: [
             ['#confetti', [{ transform: 'translateY(-200px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(200px)', opacity: 0 }], { duration: 2400, fill: 'both' }],
@@ -166,7 +166,7 @@ const frames = SCENES.map((s, i) => {
 // ------------------------------------------------------------------ animatic.html
 const html = `<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Animatic · Chíp và 9KShip · 30 giây</title>
+<title>Animatic · Chip và 9KShip · 30 giây</title>
 <!-- Sinh bởi tools/brand/chipfox-brand/film.cjs. Bản dựng nháp, không tiếng. ?r=916 xem khung dọc 9:16; ?auto=0 để chờ bấm. -->
 <style>
 html,body{margin:0;height:100%;background:#000;font-family:"Be Vietnam Pro",Inter,system-ui,sans-serif}
