@@ -16,9 +16,10 @@ const L = require('../chipfox-brand/lib.cjs');
 const { C, star } = L;
 
 let official = null;
+let officialMod = null;
 const OFFICIAL = path.join(L.ROOT, 'tools/brand/9kship/ships.cjs');
 try {
-    if (fs.existsSync(OFFICIAL) && !process.env.CHIP_FILM_TEMP_SHIP) official = require(OFFICIAL).filmShip || null;
+    if (fs.existsSync(OFFICIAL) && !process.env.CHIP_FILM_TEMP_SHIP) { officialMod = require(OFFICIAL); official = officialMod.filmShip || null; }
 } catch (e) {
     official = null; // ships.cjs cần public/brand/chip-items (PR #195): thiếu thì dùng hình tạm
 }
@@ -88,8 +89,17 @@ const pop = (svg, k, cx, cy) => {
  */
 function filmShip9k({ build = 1, legs: lg = 1, flame: fl = 0, t = 0, pilot = true, face } = {}) {
     if (official) {
-        const stage = build < 0.5 ? 'frame' : build < 1 ? 'half' : fl > 0.1 ? 'flying' : 'ready';
-        return official({ stage, pilot });
+        if (build < 1 && officialMod) {
+            // bản chính thức có 4 nấc lắp (1–4): đổi nấc kèm một cú nảy nhỏ cho mượt
+            const k = Math.min(3.999, build * 4);
+            const st = 1 + Math.floor(k), frac = k - Math.floor(k);
+            const b = frac < 0.25 ? 1 + 0.06 * Math.sin((frac / 0.25) * Math.PI) : 1;
+            const sc = 1.3;
+            return `<g transform="translate(100 288) scale(${r1(b * 100) / 100}) translate(-100 -288)"><g transform="translate(${100 - 100 * sc} ${288 - officialMod.GROUND * sc}) scale(${sc})">${officialMod.ship('b', { stage: st, pose: 'build', site: false, scenery: false })}</g></g>`;
+        }
+        const stage = build < 1 ? 'half' : fl > 0.1 || lg < 0.5 ? 'flying' : 'ready';
+        const jit = stage === 'flying' ? 1 + 0.015 * Math.sin(t * 47) : 1;
+        return `<g transform="translate(100 240) scale(1 ${r1(jit * 1000) / 1000}) translate(-100 -240)">${official({ stage, pilot })}</g>`;
     }
     if (build >= 1) {
         return [
@@ -130,7 +140,7 @@ try {
     officialCar = null;
 }
 function filmCar9k(w) {
-    if (officialCar) return `<svg width="${r1(w)}" height="${r1(w * 1.2)}" viewBox="0 0 200 240">${officialCar()}</svg>`;
+    if (officialCar) return `<svg width="${r1(w)}" height="${r1(w * 0.78)}" viewBox="0 50 200 156" overflow="visible">${officialCar()}</svg>`;
     return L.fox('chip-lai-9kcar', 0, 0, w);
 }
 module.exports.filmCar9k = filmCar9k;

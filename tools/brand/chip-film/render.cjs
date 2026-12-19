@@ -3,7 +3,7 @@
  * tổng hợp (audio.py) và phụ đề .srt. Không cần mạng.
  *
  *   node tools/brand/chip-film/render.cjs <phim> [tuỳ chọn]
- *     phim:        intro | 30s | 90s
+ *     phim:        intro | 30s | 90s | intro3s | 60s (bản rút)
  *     --aspect     169,916,11      khung hình (mặc định 169,916)
  *     --lang       vi | en | none  phụ đề in lên hình (mặc định vi)
  *     --stills     T1,T2,...       chỉ chụp ảnh tĩnh ở các giây đó (PNG) vào .cache/stills
@@ -23,7 +23,7 @@ const OUT = path.join(ROOT, 'docs/video/chip-phim-intro');
 const CACHE = path.join(__dirname, '.cache');
 const FFMPEG = process.env.FFMPEG || '/usr/bin/ffmpeg';
 const FPS = 30;
-const FILMS = { intro: './film-intro.cjs', '30s': './film-30s.cjs', '90s': './film-90s.cjs' };
+const FILMS = { intro: './film-intro.cjs', '30s': './film-30s.cjs', '90s': './film-90s.cjs', intro3s: ['./film-cuts.cjs', 'intro3'], '60s': ['./film-cuts.cjs', 'film60'] };
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
@@ -60,8 +60,8 @@ function audio(film, name) {
 
 (async () => {
     const id = args[0];
-    if (!FILMS[id]) { console.error('Phim: intro | 30s | 90s'); process.exit(1); }
-    const film = require(FILMS[id]);
+    if (!FILMS[id]) { console.error('Phim: ' + Object.keys(FILMS).join(' | ')); process.exit(1); }
+    const film = Array.isArray(FILMS[id]) ? require(FILMS[id][0])[FILMS[id][1]] : require(FILMS[id]);
     fs.mkdirSync(CACHE, { recursive: true });
     fs.mkdirSync(path.join(OUT, 'phu-de'), { recursive: true });
     const browser = await chromium.launch();

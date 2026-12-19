@@ -70,7 +70,7 @@ const PROP = {
     '9kship-dang-dong-80': ['9KShip đang đóng 80%', filmShip9k({ build: 0.8 }), '0 0 200 300'],
     '9kship-san-sang': ['9KShip sẵn sàng, Chip trong cửa sổ', filmShip9k({ build: 1 }), '0 0 200 300'],
     '9kship-bay': ['9KShip bay (co chân, lửa)', filmShip9k({ build: 1, legs: 0, flame: 1 }), '0 0 200 330'],
-    '9kcar': ['9KCar (hình tạm, chờ hướng A ở PR #195)', filmCar9k(200), '0 0 200 160'],
+    '9kcar': ['9KCar hướng A (PR #195)', filmCar9k(200), '0 0 200 160'],
     'dien-thoai-ke-game': ['Điện thoại: kệ game minh hoạ', Wd.phoneFrame(0, 0, 100, P.homeScreen(0, 0, { highlight: 1 })), '-6 -6 112 212'],
     'dien-thoai-qr': ['Điện thoại: mã QR nhóm (minh hoạ)', Wd.phoneFrame(0, 0, 100, `<rect width="100" height="200" fill="#EFF6FF"/>${Wd.qr(25, 60, 50)}`), '-6 -6 112 212'],
     'thanh-xp': ['Thanh XP nhóm', Wd.xpBar(10, 10, 400, 0.7, { h: 40 }), '0 0 470 60'],

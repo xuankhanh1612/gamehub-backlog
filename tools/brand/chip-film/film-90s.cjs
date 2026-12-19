@@ -83,7 +83,7 @@ const scenes = [
             const chipX = phX - (port ? 300 : 420);
             const walk = t < 1.6 ? Math.sin(t * 14) : 0;
             const scroll = Math.max(0, (t - 3.0) * 26), shift = t > 5 ? (t - 5) * 18 : 0;
-            const screen = P.homeScreen(scroll % 120, shift % 30, { lang: ctx.lang });
+            const screen = P.capScreen('catalog', Math.max(0, t - 2.4) * 30) || P.homeScreen(scroll % 120, shift % 30, { lang: ctx.lang });
             const tiltPh = t < 1.6 ? wave(t, 0.4, 2) : 0;
             const phone = `<g transform="rotate(${r1(tiltPh)} ${r1(phX)} ${r1(gy)})">${Wd.phoneFrame(phX - pw / 2, gy - pw * 2, pw, screen, { glow: clamp((t - 1.6) * 2) * 0.6 })}</g>`;
             const pose = t < 1.6 ? { pose: 'stand', armR: [126, 144, 156, 140, 146, 150], lean: -8, feet: [walk * 6, -Math.max(0, walk) * 6, -walk * 6, -Math.max(0, -walk) * 6] } : { pose: 'point', armR: armMix(ARM.pointR, ARM.upR, E.inOut(prog(t, 4.8, 5.4))) };
@@ -106,23 +106,29 @@ const scenes = [
             const { W, H } = ctx;
             const port = isPort(ctx);
             const pw = port ? 460 : 400;
-            const px = port ? W * 0.5 - pw / 2 : W * 0.4 - pw / 2, py = port ? H * 0.08 : H * 0.5 - pw;
+            const px = port ? W * 0.5 - pw / 2 : W * 0.4 - pw / 2, py = port ? H * 0.13 : H * 0.5 - pw;
             const press = keys(t, [[0, 0], [0.85, 0], [1.0, 1, E.outQuad], [1.25, 0]]);
             const open = E.inOut(prog(t, 1.1, 1.7));
             let screen;
+            const real = P.capCount('catalog') && P.capCount('merge');
+            // thẻ "Ghép số 2048" thật nằm ở khung cuối của đoạn catalog (toạ độ trong hệ 100 × 200)
+            const cardAt = real ? [26.8, 156.6] : [21, 67];
             if (open < 1) {
-                const card = P.homeScreen(0, 0, { highlight: press * 2, lang: ctx.lang });
-                const zoom = `<g transform="translate(${r1(lerp(21, 50, open))} ${r1(lerp(67, 100, open))}) scale(${r2(lerp(0.26, 1, open))}) translate(-50 -100)" opacity="${r2(open)}">${Wd.game2048(0, t)}</g>`;
+                const card = real ? P.capScreen('catalog', 179) + (press > 0 ? `<rect x="9.6" y="146.5" width="34.3" height="38" rx="3" fill="#2563EB" opacity="${r2(press * 0.25)}"/>` : '') : P.homeScreen(0, 0, { highlight: press * 2, lang: ctx.lang });
+                const inner = real ? P.capScreen('merge', 0) : Wd.game2048(0, t);
+                const zoom = `<g transform="translate(${r1(lerp(cardAt[0], 50, open))} ${r1(lerp(cardAt[1], 100, open))}) scale(${r2(lerp(0.26, 1, open))}) translate(-50 -100)" opacity="${r2(open)}">${inner}</g>`;
                 screen = card + (open > 0 ? zoom : '');
+            } else if (real) {
+                screen = P.capScreen('merge', (t - 1.7) * 30);
             } else {
                 const m = [prog(t, 2.2, 2.8), prog(t, 4.2, 4.8), prog(t, 5.2, 5.8)];
                 screen = Wd.game2048(t < 4 ? m[0] : t < 5 ? m[1] : m[2], t);
             }
-            const tapX = px + pw * 0.21, tapY = py + pw * 0.67;
+            const tapX = px + pw * (cardAt[0] / 100), tapY = py + pw * (cardAt[1] / 100);
             const fingerIn = E.outCubic(prog(t, 0.2, 0.85)) * (1 - E.inCubic(prog(t, 1.3, 1.8)));
             const swipe = t > 2 && t < 6 ? Math.sin((t - 2) * Math.PI) * 30 : 0;
             const hand = fingerIn > 0.01 ? Wd.finger(tapX + 10, tapY + 60 - press * 30 + (1 - fingerIn) * 400, port ? 1.4 : 1.2, press) : '';
-            const hand2 = t > 2 && t < 6.2 ? Wd.finger(px + pw * 0.55 + swipe, py + pw * 1.55 + (1 - E.outCubic(prog(t, 2, 2.4))) * 300 + E.inCubic(prog(t, 5.8, 6.2)) * 300, port ? 1.4 : 1.2, 0) : '';
+            const hand2 = t > 2 && t < 6.2 ? Wd.finger(px + pw * 0.62 + swipe, py + pw * 1.82 + (1 - E.outCubic(prog(t, 2, 2.4))) * 300 + E.inCubic(prog(t, 5.8, 6.2)) * 300, port ? 1.4 : 1.2, 0) : '';
             const j = hop(t, 3.75, 0.55, 90);
             const chipX = port ? W * 0.8 : W * 0.76, chipFeet = port ? H * 0.66 : H * 0.9;
             const fox = chip(chipX, chipFeet + j.y, port ? 380 : 520, t, { pose: t > 3.6 ? 'cheer' : 'think', talk: ctx.talk(t), mood: ctx.talk(t) ? 'smile' : t > 3.6 ? 'cheer' : 'think', sx: j.sx, sy: j.sy }, { flip: true });
@@ -160,7 +166,9 @@ const scenes = [
             if (t < 4) {
                 const qx = port || ctx.mode === 'sq' ? W * 0.3 : W * 0.2, qy = port ? H * 0.26 : H * 0.34;
                 const a = E.outBack(prog(t, 0.4, 1.0));
-                fx += `<g transform="translate(${r1(qx)} ${r1(qy)}) scale(${r2(a)})"><rect x="-130" y="-150" width="260" height="300" rx="30" fill="${N}"/><rect x="-116" y="-134" width="232" height="268" rx="20" fill="#fff"/>${Wd.qr(-90, -110, 180)}<text y="112" font-family="Inter" font-weight="800" font-size="22" text-anchor="middle" fill="${N}">${ctx.lang === 'en' ? 'Family group' : 'Nhóm gia đình'}</text></g>`;
+                const fam = P.capScreen('family', (t - 0.4) * 30, 84);
+                if (fam) fx += `<g transform="translate(${r1(qx)} ${r1(qy)}) scale(${r2(a)})">${Wd.phoneFrame(-110, -170, 220, fam)}<g transform="translate(150 -120)">${Wd.qr(-60, -60, 120)}</g></g>`;
+                else fx += `<g transform="translate(${r1(qx)} ${r1(qy)}) scale(${r2(a)})"><rect x="-130" y="-150" width="260" height="300" rx="30" fill="${N}"/><rect x="-116" y="-134" width="232" height="268" rx="20" fill="#fff"/>${Wd.qr(-90, -110, 180)}<text y="112" font-family="Inter" font-weight="800" font-size="22" text-anchor="middle" fill="${N}">${ctx.lang === 'en' ? 'Family group' : 'Nhóm gia đình'}</text></g>`;
                 const scan = prog(t, 1.8, 2.6);
                 if (scan > 0 && scan < 1) fx += `<path d="M${r1(sx0 + sofaW * 0.36 + 40)} ${r1(fy - 320 * s)}L${r1(qx - 100)} ${r1(qy - 100 + scan * 200)}L${r1(qx - 100)} ${r1(qy - 80 + scan * 200)}Z" fill="#FBBF24" opacity="0.45"/>`;
                 if (t > 2.2) fx += `<g transform="translate(${r1(qx + 120)} ${r1(qy - 140)}) scale(${r2(E.outBack(prog(t, 2.2, 2.6), 2.5))})"><circle r="34" fill="#22C55E" stroke="${N}" stroke-width="5"/><path d="M-14 0L-4 10L16 -12" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
@@ -261,7 +269,7 @@ const scenes = [
             kids.forEach(([shirt, hair], i) => { o += person(W * xs[i], gy + (i % 2) * 20, port ? 300 : 360, t, { kind: 'child', shirt, hair, phone: true, wave: Math.sin(t * 2 + i) > 0.6 }, { seed: i + 3 }); });
             const pw = port ? 250 : 220;
             const px = W / 2 - pw / 2, py = port ? H * 0.16 : H * 0.14;
-            o += Wd.phoneFrame(px, py, pw, Wd.snowGame(t), { tilt: wave(t, 4, 2) });
+            o += Wd.phoneFrame(px, py, pw, P.capScreen('snow', t * 30) || Wd.snowGame(t), { tilt: wave(t, 4, 2) });
             const up = 0.5 + 0.5 * Math.sin(t * 3);
             const fx = W / 2, ff = port ? gy + 30 : gy;
             o += chip(fx, ff, port ? 300 : 330, t, { pose: 'stand', armR: armMix(ARM.waveR, ARM.upR, up), talk: ctx.talk(t), mood: 'smile' }) + P.flag(fx + (port ? 70 : 78), ff - (port ? 250 : 270) - up * 30, port ? 130 : 140, t);

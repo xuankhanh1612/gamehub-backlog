@@ -194,7 +194,7 @@ def build(cues, out):
         mood = 'space' if m.get('space') else 'calm' if m.get('calm') else 'night' if m.get('night') else 'intro' if m.get('intro') else 'lift' if m.get('lift') else 'end' if m.get('end') else 'full'
         if mood == 'end' and t > sec['start'] + 0.2:
             continue  # hợp âm kết đặt riêng
-        lv = {'intro': 0.7, 'full': 1.0, 'lift': 1.1, 'space': 0.6, 'calm': 0.6, 'night': 0.35}[mood]
+        lv = {'intro': 0.7, 'full': 1.0, 'lift': 1.1, 'space': 0.6, 'calm': 0.6, 'night': 0.35, 'end': 0.8}[mood]
         if b % 4 == 0:
             add(music, t, pad([c + 12 for c in chord], beat * 4 + 0.6, 1.0 if mood in ('space', 'calm') else 0.7), 1.0)
         if mood in ('full', 'lift', 'intro'):

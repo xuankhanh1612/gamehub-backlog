@@ -150,3 +150,28 @@ function mars(W, H, gy) {
 }
 
 module.exports = { homeScreen, pocketWorld, solarMap, stagePos, longitude, flag, ball, bench, skyDusk, skyDawn, mars, DATE };
+
+// ---------------------------------------------------------------- quay màn hình thật (capture.cjs)
+const fsx = require('fs');
+const pathx = require('path');
+const CAP = pathx.join(__dirname, '.cache/cap');
+const capCache = {};
+/** Số khung đã quay của một đoạn (0 nếu chưa quay: phim dùng màn minh hoạ). */
+function capCount(name) {
+    try { return JSON.parse(fsx.readFileSync(pathx.join(CAP, name, 'meta.json'), 'utf8')).frames; } catch { return 0; }
+}
+/** Khung i của đoạn quay, đặt vừa màn hình điện thoại hệ 100 × 200; null nếu không có. */
+function capScreen(name, i, max) {
+    const n = Math.min(capCount(name), max || 1e9);
+    if (!n) return null;
+    const k = Math.max(0, Math.min(n - 1, Math.floor(i)));
+    const key = `${name}/${k}`;
+    if (!capCache[key]) {
+        const f = pathx.join(CAP, name, `f${String(k + 1).padStart(4, '0')}.jpg`);
+        if (!fsx.existsSync(f)) return null;
+        capCache[key] = 'data:image/jpeg;base64,' + fsx.readFileSync(f).toString('base64');
+    }
+    return `<rect x="6" y="10" width="88" height="180" fill="#fff"/><image href="${capCache[key]}" x="6" y="10" width="88" height="180" preserveAspectRatio="xMidYMin slice"/>`;
+}
+module.exports.capScreen = capScreen;
+module.exports.capCount = capCount;
