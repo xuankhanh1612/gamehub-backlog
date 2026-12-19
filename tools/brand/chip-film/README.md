@@ -27,6 +27,7 @@ Khung ảnh tạm nằm ở `.cache/` (không commit). Một phút phim 16:9 m�
 | `kit.cjs` | đặt Chip, người, tàu; máy quay, parallax; Chip "sống" (thở, chớp mắt, đuôi, khăn) |
 | `core.cjs` | ghép cảnh, chuyển cảnh (mờ, vòng tròn, quét, loé trắng), phụ đề, nhãn, .srt, danh sách tiếng động |
 | `film-intro.cjs`, `film-30s.cjs`, `film-90s.cjs` | ba phim, mỗi cảnh một hàm `draw(t, ctx)` cho 16:9, 9:16, 1:1 |
+| `film-config.cjs` | con số dễ đổi (số game ở cảnh 3); đổi xong dựng lại riêng cảnh đó bằng `render.cjs <phim> --only c03` |
 | `film-cuts.cjs` | bản rút: intro 3 giây (`intro3s`), phim 60 giây (`60s`) |
 | `capture.cjs` | quay màn hình thật của bản build trên máy (cổng 3095) cho cảnh 3, 4, 5, 8 phim 90s; không có khung quay thì phim dùng màn minh hoạ |
 | `audio.py` | nhạc và tiếng động tự tổng hợp (mượn hàm của `tools/film/audio.py`) |

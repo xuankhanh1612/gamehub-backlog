@@ -10,6 +10,7 @@ const P = require('./props90.cjs');
 const F30 = require('./film-30s.cjs');
 const { intro } = require('./film-intro.cjs');
 const { filmCar9k } = require('./ship.cjs');
+const CFG = require('./film-config.cjs');
 const { chip, chipSleep, person, ship, cam, para, waveArm, waveArmL, ARM, armMix, hop, wave, blink, E, prog, clamp, lerp, keys, r1, r2 } = K;
 const { star } = require('./rig.cjs');
 const N = '#1E1B4B';
@@ -68,10 +69,10 @@ const scenes = [
     {
         id: 'c03', dur: 8, in: 'wipe',
         lines: [
-            { t0: 2.0, t1: 4.9, who: 'chip', vi: 'Đây là Game9K. Hơn hai nghìn game hay đã chọn lọc,', en: 'This is Game9K. Over two thousand hand-picked games,' },
+            { t0: 2.0, t1: 4.9, who: 'chip', ...CFG.games.line },
             { t0: 5.0, t1: 7.9, who: 'chip', vi: 'chơi ngay trên trình duyệt.', en: 'right in your browser.' },
         ],
-        labels: [info(4.6, 8, '2.000+ game tuyển chọn · Miễn phí', '2,000+ hand-picked games · Free')],
+        labels: [info(4.6, 8, CFG.games.label.vi, CFG.games.label.en)],
         sfx: [{ t: 0.3, type: 'whoosh' }, { t: 1.6, type: 'pop' }, { t: 3.2, type: 'whoosh' }, { t: 5.2, type: 'whoosh' }],
         draw(t, ctx) {
             const { W, H } = ctx;

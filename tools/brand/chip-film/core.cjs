@@ -69,7 +69,9 @@ function label(lb, ctx, p) {
         const y0 = yc - ((lines.length - 1) * lh) / 2;
         return `<g opacity="${r2(a)}" transform="translate(${W / 2} ${r1(yc)}) scale(${r2(0.92 + 0.08 * pop)}) translate(${-W / 2} ${r1(-yc)})" font-family="Inter" font-weight="800" font-size="${size}" text-anchor="middle">${lines.map((l, i) => `<text x="${W / 2}" y="${r1(y0 + i * lh + size * 0.35)}" fill="#fff" stroke="${N}" stroke-width="${r1(size * 0.15)}" stroke-linejoin="round" paint-order="stroke" letter-spacing="${r1(size * 0.01)}">${esc(l)}</text>`).join('')}</g>`;
     }
-    const size = { land: 40, port: 46, sq: 38 }[mode];
+    const base = { land: 40, port: 46, sq: 38 }[mode];
+    // chữ dài thì thu nhỏ cho viên nhãn vừa 92 % bề ngang
+    const size = Math.min(base, (W * 0.92) / (text.length * 0.58 + (kind === 'soon' ? 2.4 : 1.4)));
     const w = text.length * size * 0.58 + size * (kind === 'soon' ? 2.4 : 1.4);
     const h = size * 1.7;
     const top = { land: 48, port: 210, sq: 44 }[mode];

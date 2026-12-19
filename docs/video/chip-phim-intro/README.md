@@ -28,11 +28,11 @@ H.264 30 khung/giây, tiếng AAC 128 kbps. Phụ đề tiếng Việt in lên h
 | [`chip-30s-16x9.mp4`](chip-30s-16x9.mp4) | Phim 30 giây | 1920 × 1080 | 30.0 s | Việt | 5.51 MB |
 | [`chip-30s-1x1.mp4`](chip-30s-1x1.mp4) | Phim 30 giây | 1080 × 1080 | 30.0 s | Việt | 4.90 MB |
 | [`chip-30s-9x16.mp4`](chip-30s-9x16.mp4) | Phim 30 giây | 1080 × 1920 | 30.0 s | Việt | 5.18 MB |
-| [`chip-60s-16x9.mp4`](chip-60s-16x9.mp4) | Phim 60 giây (rút từ 90s) | 1920 × 1080 | 60.0 s | Việt | 10.12 MB |
-| [`chip-60s-9x16.mp4`](chip-60s-9x16.mp4) | Phim 60 giây (rút từ 90s) | 1080 × 1920 | 60.0 s | Việt | 9.25 MB |
-| [`chip-90s-16x9.mp4`](chip-90s-16x9.mp4) | Phim 90 giây | 1920 × 1080 | 90.0 s | Việt | 13.94 MB |
-| [`chip-90s-1x1.mp4`](chip-90s-1x1.mp4) | Phim 90 giây | 1080 × 1080 | 90.0 s | Việt | 12.24 MB |
-| [`chip-90s-9x16.mp4`](chip-90s-9x16.mp4) | Phim 90 giây | 1080 × 1920 | 90.0 s | Việt | 12.54 MB |
+| [`chip-60s-16x9.mp4`](chip-60s-16x9.mp4) | Phim 60 giây (rút từ 90s) | 1920 × 1080 | 60.0 s | Việt | 9.55 MB |
+| [`chip-60s-9x16.mp4`](chip-60s-9x16.mp4) | Phim 60 giây (rút từ 90s) | 1080 × 1920 | 60.0 s | Việt | 8.72 MB |
+| [`chip-90s-16x9.mp4`](chip-90s-16x9.mp4) | Phim 90 giây | 1920 × 1080 | 90.0 s | Việt | 13.16 MB |
+| [`chip-90s-1x1.mp4`](chip-90s-1x1.mp4) | Phim 90 giây | 1080 × 1080 | 90.0 s | Việt | 11.57 MB |
+| [`chip-90s-9x16.mp4`](chip-90s-9x16.mp4) | Phim 90 giây | 1080 × 1920 | 90.0 s | Việt | 11.80 MB |
 
 **Phụ đề rời** (đăng kèm YouTube, Facebook): [`phu-de/`](phu-de/) có `intro`, `30s`, `90s`, mỗi phim một file `.vi.srt` và `.en.srt`. Chữ đã in trên hình (tuyên ngôn, thẻ kết) vẫn có trong .srt nhưng không in trùng lần nữa.
 
@@ -98,7 +98,7 @@ Người chơi giả: phiên đăng nhập trả "chưa đăng nhập"; mọi đ
 
 ## Việc còn chờ
 
-1. **Chữ "2.000+ game tuyển chọn"** (kịch bản 11, cảnh 3) lệch với giao diện thật hôm nay ("339 game miễn phí chọn từ hơn 20.000 game" ở `/play`). Phim không quay dòng con số này, nhưng nhãn vẫn ghi "2.000+": **PM cần chốt con số**, đổi một dòng ở `film-90s.cjs` rồi dựng lại.
+1. **Số game** (cảnh 3 phim 90s và 60s) đặt theo giao diện thật `/play` ngày 19/12/2026: nhãn "339 game chọn từ hơn 20.000 · Miễn phí", lời Chip "Đây là Game9K. 339 game hay, chọn từ hơn 20.000 game," (thay "Hơn hai nghìn game" của kịch bản 11, chờ chủ dự án chốt). Con số nằm ở `tools/brand/chip-film/film-config.cjs`; đổi xong chỉ dựng lại cảnh 3: `render.cjs 90s --only c03 --aspect 169,916,11` và `render.cjs 60s --only c03 --aspect 169,916` (khoảng 4 phút, không dựng cả phim).
 2. **Đồ trang trí mùa:** giao diện thật quay ngày 19/12/2026 có dây đèn Giáng Sinh ở đầu trang. Nếu muốn phim dùng quanh năm thì quay lại sau mùa sự kiện (`node tools/brand/chip-film/capture.cjs`).
 3. **Mã QR nhóm gia đình và Trái Đất 3D** (cảnh 5, 7) chưa quay thật: cần tài khoản thử và database cục bộ.
 4. **Tàu lắp dần:** 9KShip chính thức chỉ có 4 nấc lắp, phim đổi nấc kèm cú nảy nhỏ. Muốn lắp mượt từng mảnh thì #195 cần thêm tham số tiến độ cho `filmShip`.
@@ -107,4 +107,4 @@ Người chơi giả: phiên đăng nhập trả "chưa đăng nhập"; mọi đ
 
 ## Dung lượng
 
-Tổng 16 file mp4 commit trong PR: **82.9 MB** (file lớn nhất 13,9 MB, dưới giới hạn 15 MB). Tổng **vượt 60 MB**: PM xem cách lưu khác (ví dụ đính video vào GitHub Release, giữ trong repo chỉ bản 16:9, hoặc chỉ giữ mã dựng và .srt). Mọi file dựng lại được bằng `render.cjs`. Nhánh PR có hai lượt video (bản đầu và bản tàu chính thức); nên gộp PR bằng **squash** để lịch sử `main` chỉ giữ bản cuối.
+Tổng 16 file mp4 commit trong PR: **79,6 MB** (file lớn nhất 13,2 MB, dưới giới hạn 15 MB). Tổng **vượt 60 MB**: PM xem cách lưu khác (ví dụ đính video vào GitHub Release, giữ trong repo chỉ bản 16:9, hoặc chỉ giữ mã dựng và .srt). Mọi file dựng lại được bằng `render.cjs`. Nhánh PR có hai lượt video (bản đầu và bản tàu chính thức); nên gộp PR bằng **squash** để lịch sử `main` chỉ giữ bản cuối.

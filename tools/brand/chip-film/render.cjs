@@ -10,6 +10,8 @@
  *     --workers    4               số trang trình duyệt chạy song song
  *     --crf        26              chất lượng H.264 (cao hơn = nhẹ hơn)
  *     --no-audio                   bỏ tiếng
+ *     --only       c03             chỉ dựng lại một cảnh (kèm 0,4 s chuyển sang cảnh sau) và ghép vào
+ *                                  file mp4 đang có; tiếng và .srt làm lại cả phim (nhanh)
  *   Ra: docs/video/chip-phim-intro/<phim>-<khung>-<lang>.mp4, phu-de/<phim>.vi.srt, .en.srt
  */
 const fs = require('fs');
@@ -29,16 +31,17 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const flag = (k) => args.includes('--' + k);
 
-async function renderFrames(browser, film, aspect, lang, dir, workers) {
+async function renderFrames(browser, film, aspect, lang, dir, workers, range) {
     const [W, H] = core.SIZES[aspect];
-    const total = Math.round(core.duration(film) * FPS);
+    const [f0, f1] = range || [0, Math.round(core.duration(film) * FPS)];
+    const total = f1 - f0;
     fs.mkdirSync(dir, { recursive: true });
     const t0 = Date.now();
     let done = 0;
     await Promise.all(Array.from({ length: workers }, async (_, k) => {
         const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
         await page.setContent('<html><body style="margin:0;overflow:hidden;background:#fff"><div id="f"></div></body></html>');
-        for (let i = k; i < total; i += workers) {
+        for (let i = f0 + k; i < f1; i += workers) {
             const file = path.join(dir, `f${String(i).padStart(5, '0')}.jpg`);
             const svg = core.frame(film, i / FPS, { aspect, lang, subs: lang !== 'none' });
             await page.evaluate((s) => { document.getElementById('f').innerHTML = s; }, svg);
@@ -86,6 +89,29 @@ function audio(film, name) {
     for (const lang of ['vi', 'en']) fs.writeFileSync(path.join(OUT, 'phu-de', `${id}.${lang}.srt`), core.srt(film, lang));
     const lang = opt('lang', 'vi');
     const wav = flag('no-audio') ? null : audio(film, id);
+    const only = opt('only');
+    if (only) {
+        const sc = core.timeline(film).find((s) => s.id === only);
+        if (!sc) throw new Error('Không có cảnh ' + only);
+        const a = Math.round(sc.start * FPS), b = Math.min(Math.round(core.duration(film) * FPS), Math.round((sc.start + sc.dur + 0.4) * FPS));
+        for (const aspect of opt('aspect', '169,916').split(',')) {
+            const out = path.join(OUT, `chip-${id}-${{ '169': '16x9', '916': '9x16', '11': '1x1' }[aspect]}${lang === 'vi' ? '' : lang === 'none' ? '-sach' : '-' + lang}.mp4`);
+            if (!fs.existsSync(out)) throw new Error('Chưa có ' + out + ': dựng cả phim trước');
+            const dir = path.join(CACHE, `${id}-${aspect}-${lang}-${only}`);
+            fs.rmSync(dir, { recursive: true, force: true });
+            console.log(`Dựng lại cảnh ${only} (khung ${a}–${b - 1}) của ${path.basename(out)}…`);
+            await renderFrames(browser, film, aspect, lang, dir, +opt('workers', 4), [a, b]);
+            const tmp = out.replace(/\.mp4$/, '.tmp.mp4');
+            const fc = `[0:v]trim=end_frame=${a},setpts=PTS-STARTPTS[v0];[1:v]setpts=PTS-STARTPTS[v1];[0:v]trim=start_frame=${b},setpts=PTS-STARTPTS[v2];[v0][v1][v2]concat=n=3:v=1:a=0[v]`;
+            const au = wav ? ['-i', wav] : [];
+            execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-i', out, '-framerate', String(FPS), '-start_number', String(a), '-i', path.join(dir, 'f%05d.jpg'), ...au, '-filter_complex', fc, '-map', '[v]', ...(wav ? ['-map', '2:a', '-c:a', 'aac', '-b:a', '128k', '-shortest'] : ['-map', '0:a?', '-c:a', 'copy']), '-c:v', 'libx264', '-preset', 'slow', '-crf', opt('crf', '26'), '-pix_fmt', 'yuv420p', '-r', String(FPS), '-movflags', '+faststart', tmp]);
+            fs.renameSync(tmp, out);
+            fs.rmSync(dir, { recursive: true, force: true });
+            console.log(`  → ${path.relative(ROOT, out)} ${(fs.statSync(out).size / 1e6).toFixed(2)} MB`);
+        }
+        await browser.close();
+        return;
+    }
     for (const aspect of opt('aspect', '169,916').split(',')) {
         const name = `${id}-${aspect}-${lang}`;
         const dir = path.join(CACHE, name);
