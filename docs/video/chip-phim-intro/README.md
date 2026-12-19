@@ -107,4 +107,4 @@ Người chơi giả: phiên đăng nhập trả "chưa đăng nhập"; mọi đ
 
 ## Dung lượng
 
-Tổng 16 file mp4 commit trong PR: **82.9 MB** (file lớn nhất 13,9 MB, dưới giới hạn 15 MB). Tổng **vượt 60 MB**: PM xem cách lưu khác (ví dụ đính video vào GitHub Release, giữ trong repo chỉ bản 16:9, hoặc chỉ giữ mã dựng và .srt). Mọi file dựng lại được bằng `render.cjs`.
+Tổng 16 file mp4 commit trong PR: **82.9 MB** (file lớn nhất 13,9 MB, dưới giới hạn 15 MB). Tổng **vượt 60 MB**: PM xem cách lưu khác (ví dụ đính video vào GitHub Release, giữ trong repo chỉ bản 16:9, hoặc chỉ giữ mã dựng và .srt). Mọi file dựng lại được bằng `render.cjs`. Nhánh PR có hai lượt video (bản đầu và bản tàu chính thức); nên gộp PR bằng **squash** để lịch sử `main` chỉ giữ bản cuối.
