@@ -3700,7 +3700,7 @@ const zh: Catalogue = {
     "story.lockedText":
         "本章等待你们的星球达到 {level} 级。",
     "story.chipAlt":
-        "奇普，9K 站的领航机器人",
+        "奇普，9K 站的领航小狐狸",
     "story.tet.title":
         "{group} 的春节目标",
     "story.tet.count":
@@ -5705,7 +5705,11 @@ const zh: Catalogue = {
     "seo.chip.title":
         "Chíp 的手机：7 天探索地球",
     "seo.chip.description":
-        "导航机器人 Chíp 每天发来一条消息：关于风、雨和季节的真实故事，选一个回答，再玩一个小游戏。免费。",
+        "导航小狐狸 Chíp 每天发来一条消息：关于风、雨和季节的真实故事，选一个回答，再玩一个小游戏。免费。",
+    "seo.chipFamily.title":
+        "Cún 一家：Chip 的家人",
+    "seo.chipFamily.description":
+        "认识 Cún 一家四代十口：爷爷奶奶讲地球故事，爸爸造 9KShip，妈妈开 9KCar，兄弟姐妹带领各个行星站。",
     "chip.open":
         "Chíp 的消息",
     "chip.new":
@@ -5758,6 +5762,36 @@ const zh: Catalogue = {
         "打开天空",
     "owngame.g9k-co-vua-thang-dau.title":
         "国际象棋天梯",
+    "seo.chipHome.title":
+        "Chip 的家",
+    "seo.chipHome.description":
+        "来看看 Game9K 的狐狸领航员 Chip：喂食、抚摸，看 Chip 随你玩游戏一起长大。免费，什么都不卖。",
+    "chip.card.home":
+        "Chip 的家",
+    "chip.card.hide":
+        "在首页隐藏 Chip",
+    "chip.card.say.happy":
+        "今天我们玩什么呢？",
+    "chip.card.say.excited":
+        "你打破纪录啦！我好开心！",
+    "chip.card.say.curious":
+        "新游戏吗？我好好奇！",
+    "chip.card.say.full":
+        "吃得饱饱的，谢谢你！",
+    "chip.card.say.sleepy":
+        "我有点困了。休息一下吧？",
+    "chip.card.say.asleep":
+        "Chip 睡着了。明天见！",
+    "garage.homeCard":
+        "车库",
+    "garage.homeCardLabel":
+        "打开 Chip 的车库",
+    "chip.garage.title":
+        "Chip 的车库",
+    "chip.garage.desc":
+        "给 Chip 的帽子、护目镜和围巾，还有 9KShip 的零件。玩游戏、走旅程就能获得，下一件是什么一目了然。",
+    "chip.garage.cta":
+        "打开车库",
 };
 
 export default zh;

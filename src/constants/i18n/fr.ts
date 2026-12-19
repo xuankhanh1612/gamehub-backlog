@@ -3700,7 +3700,7 @@ const fr: Catalogue = {
     "story.lockedText":
         "Ce chapitre attend que votre planète atteigne le niveau {level}.",
     "story.chipAlt":
-        "Chíp, le robot navigateur de la Station 9K",
+        "Chíp, le renard navigateur de la Station 9K",
     "story.tet.title":
         "Objectif du Têt de {group}",
     "story.tet.count":
@@ -5705,7 +5705,11 @@ const fr: Catalogue = {
     "seo.chip.title":
         "Le téléphone de Chíp : 7 jours pour explorer la Terre",
     "seo.chip.description":
-        "Un message par jour de Chíp, le robot navigateur : de vraies histoires sur le vent, la pluie et les saisons, choisis une réponse, puis joue à un petit jeu. Gratuit.",
+        "Un message par jour de Chíp, le renard navigateur : de vraies histoires sur le vent, la pluie et les saisons, choisis une réponse, puis joue à un petit jeu. Gratuit.",
+    "seo.chipFamily.title":
+        "La famille Cún : la famille de Chíp",
+    "seo.chipFamily.description":
+        "Rencontre les dix membres de la famille Cún, quatre générations : les grands-parents racontent la Terre, papa construit le 9KShip, maman conduit le 9KCar.",
     "chip.open":
         "Messages de Chíp",
     "chip.new":
@@ -5758,6 +5762,36 @@ const fr: Catalogue = {
         "Ouvrir le ciel",
     "owngame.g9k-co-vua-thang-dau.title":
         "Échelle d'échecs",
+    "seo.chipHome.title":
+        "La maison de Chip",
+    "seo.chipHome.description":
+        "Rends visite à Chip, le renard navigateur de Game9K : nourris-le, caresse-le et regarde-le grandir pendant que tu joues. Gratuit, rien à vendre.",
+    "chip.card.home":
+        "Maison de Chip",
+    "chip.card.hide":
+        "Masquer Chip sur l’accueil",
+    "chip.card.say.happy":
+        "On joue à quoi aujourd’hui ?",
+    "chip.card.say.excited":
+        "Tu as battu ton record ! Trop content !",
+    "chip.card.say.curious":
+        "Un nouveau jeu ? Je suis curieux !",
+    "chip.card.say.full":
+        "Je n’ai plus faim, merci !",
+    "chip.card.say.sleepy":
+        "J’ai un peu sommeil. On fait une pause ?",
+    "chip.card.say.asleep":
+        "Chip dort. À demain !",
+    "garage.homeCard":
+        "Garage",
+    "garage.homeCardLabel":
+        "Ouvrir le garage de Chip",
+    "chip.garage.title":
+        "Le garage de Chip",
+    "chip.garage.desc":
+        "Bonnets, lunettes et écharpes pour Chip, et pièces pour le 9KShip. On les gagne en jouant et en avançant dans le Voyage, et on sait toujours ce qui vient ensuite.",
+    "chip.garage.cta":
+        "Ouvrir le garage",
 };
 
 export default fr;

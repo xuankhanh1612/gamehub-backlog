@@ -3700,7 +3700,7 @@ const ko: Catalogue = {
     "story.lockedText":
         "이 장은 행성이 {level}레벨이 되기를 기다려요.",
     "story.chipAlt":
-        "9K 기지의 길잡이 로봇 칩",
+        "9K 기지의 길잡이 여우 칩",
     "story.tet.title":
         "{group}의 뗏 목표",
     "story.tet.count":
@@ -5705,7 +5705,11 @@ const ko: Catalogue = {
     "seo.chip.title":
         "Chíp의 휴대폰: 지구 탐험 7일",
     "seo.chip.description":
-        "항해사 로봇 Chíp이 매일 보내는 메시지: 바람, 비, 계절에 관한 진짜 이야기를 읽고 답을 고른 뒤 짧은 게임을 해 보세요. 무료.",
+        "항해사 여우 Chíp이 매일 보내는 메시지: 바람, 비, 계절에 관한 진짜 이야기를 읽고 답을 고른 뒤 짧은 게임을 해 보세요. 무료.",
+    "seo.chipFamily.title":
+        "쿤네 가족: 칩의 가족",
+    "seo.chipFamily.description":
+        "4대 10명의 쿤네 가족을 만나 보세요. 조부모는 지구 이야기를, 아빠는 9KShip을 만들고, 엄마는 9KCar를 운전해요.",
     "chip.open":
         "Chíp의 메시지",
     "chip.new":
@@ -5758,6 +5762,36 @@ const ko: Catalogue = {
         "하늘 열기",
     "owngame.g9k-co-vua-thang-dau.title":
         "체스 래더",
+    "seo.chipHome.title":
+        "Chip의 집",
+    "seo.chipHome.description":
+        "Game9K의 여우 항해사 Chip을 만나 보세요. 밥을 주고 쓰다듬고, 게임을 할수록 자라는 Chip을 지켜보세요. 무료이며 파는 것은 없어요.",
+    "chip.card.home":
+        "Chip의 집",
+    "chip.card.hide":
+        "홈에서 Chip 숨기기",
+    "chip.card.say.happy":
+        "오늘은 뭐 하고 놀까?",
+    "chip.card.say.excited":
+        "최고 기록을 깼구나! 너무 기뻐!",
+    "chip.card.say.curious":
+        "새 게임이야? 너무 궁금해!",
+    "chip.card.say.full":
+        "배불러, 고마워!",
+    "chip.card.say.sleepy":
+        "조금 졸려. 잠깐 쉴까?",
+    "chip.card.say.asleep":
+        "Chip은 자고 있어. 내일 만나!",
+    "garage.homeCard":
+        "차고",
+    "garage.homeCardLabel":
+        "Chip의 차고 열기",
+    "chip.garage.title":
+        "Chip의 차고",
+    "chip.garage.desc":
+        "Chip의 모자, 고글, 목도리와 9KShip 부품. 게임을 하고 여정을 따라가면 받을 수 있고, 다음에 무엇을 받을지 늘 알 수 있어요.",
+    "chip.garage.cta":
+        "차고 열기",
 };
 
 export default ko;

@@ -3700,7 +3700,7 @@ const pt: Catalogue = {
     "story.lockedText":
         "Este capítulo espera o planeta chegar ao nível {level}.",
     "story.chipAlt":
-        "Chíp, o robô navegador da Estação 9K",
+        "Chíp, a raposa navegadora da Estação 9K",
     "story.tet.title":
         "Meta do Tết de {group}",
     "story.tet.count":
@@ -5705,7 +5705,11 @@ const pt: Catalogue = {
     "seo.chip.title":
         "O telefone do Chíp: 7 dias explorando a Terra",
     "seo.chip.description":
-        "Uma mensagem por dia do Chíp, o robô navegador: histórias reais sobre vento, chuva e estações; escolha uma resposta e jogue um joguinho. Grátis.",
+        "Uma mensagem por dia do Chíp, a raposa navegadora: histórias reais sobre vento, chuva e estações; escolha uma resposta e jogue um joguinho. Grátis.",
+    "seo.chipFamily.title":
+        "A família Cún: a família do Chíp",
+    "seo.chipFamily.description":
+        "Conheça os dez membros da família Cún, quatro gerações: os avós contam histórias da Terra, papai constrói a 9KShip, mamãe dirige o 9KCar.",
     "chip.open":
         "Mensagens do Chíp",
     "chip.new":
@@ -5758,6 +5762,36 @@ const pt: Catalogue = {
         "Abrir o céu",
     "owngame.g9k-co-vua-thang-dau.title":
         "Escada de Xadrez",
+    "seo.chipHome.title":
+        "A casa do Chip",
+    "seo.chipHome.description":
+        "Visite o Chip, a raposa navegadora da Game9K: alimente, faça carinho e veja o Chip crescer enquanto você joga. Grátis, nada à venda.",
+    "chip.card.home":
+        "Casa do Chip",
+    "chip.card.hide":
+        "Ocultar o Chip na página inicial",
+    "chip.card.say.happy":
+        "Do que vamos jogar hoje?",
+    "chip.card.say.excited":
+        "Você bateu seu recorde! Que alegria!",
+    "chip.card.say.curious":
+        "Um jogo novo? Que curiosidade!",
+    "chip.card.say.full":
+        "Estou satisfeito, obrigado!",
+    "chip.card.say.sleepy":
+        "Estou com sono. Vamos descansar?",
+    "chip.card.say.asleep":
+        "O Chip está dormindo. Até amanhã!",
+    "garage.homeCard":
+        "Garagem",
+    "garage.homeCardLabel":
+        "Abrir a garagem do Chip",
+    "chip.garage.title":
+        "A garagem do Chip",
+    "chip.garage.desc":
+        "Gorros, óculos e cachecóis para o Chip, e peças para a 9KShip. Ganhe jogando e avançando na Jornada, sempre sabendo o que vem a seguir.",
+    "chip.garage.cta":
+        "Abrir a garagem",
 };
 
 export default pt;

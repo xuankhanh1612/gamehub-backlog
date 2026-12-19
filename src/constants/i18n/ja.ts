@@ -3700,7 +3700,7 @@ const ja: Catalogue = {
     "story.lockedText":
         "この章は惑星がレベル{level}になるのを待っています。",
     "story.chipAlt":
-        "9Kステーションの案内ロボット、チップ",
+        "9Kステーションの案内役のキツネ、チップ",
     "story.tet.title":
         "{group}のテト目標",
     "story.tet.count":
@@ -5705,7 +5705,11 @@ const ja: Catalogue = {
     "seo.chip.title":
         "Chíp のスマホ：地球を探る7日間",
     "seo.chip.description":
-        "航海士ロボット Chíp から毎日1通のメッセージ。風や雨、季節の本当の話を読み、答えを選んで、短いゲームで遊ぼう。無料。",
+        "航海士のキツネ Chíp から毎日1通のメッセージ。風や雨、季節の本当の話を読み、答えを選んで、短いゲームで遊ぼう。無料。",
+    "seo.chipFamily.title":
+        "クン一家：チップの家族",
+    "seo.chipFamily.description":
+        "4世代10人のクン一家を紹介。祖父母は地球のお話、お父さんは 9KShip をつくり、お母さんは 9KCar を運転します。",
     "chip.open":
         "Chíp からのメッセージ",
     "chip.new":
@@ -5758,6 +5762,36 @@ const ja: Catalogue = {
         "空をひらく",
     "owngame.g9k-co-vua-thang-dau.title":
         "チェス・ラダー",
+    "seo.chipHome.title":
+        "Chipのおうち",
+    "seo.chipHome.description":
+        "Game9K のキツネの航海士Chipに会いに行こう。ごはんをあげたり、なでたり、ゲームで遊ぶほど育つ姿を見守れます。無料で、何も売っていません。",
+    "chip.card.home":
+        "Chipのおうち",
+    "chip.card.hide":
+        "ホームのChipを隠す",
+    "chip.card.say.happy":
+        "今日は何で遊ぼうか？",
+    "chip.card.say.excited":
+        "自己ベスト更新！うれしいな！",
+    "chip.card.say.curious":
+        "新しいゲーム？気になる！",
+    "chip.card.say.full":
+        "おなかいっぱい、ありがとう！",
+    "chip.card.say.sleepy":
+        "ちょっとねむいな。ひと休みしよう？",
+    "chip.card.say.asleep":
+        "Chipはねています。また明日ね！",
+    "garage.homeCard":
+        "ガレージ",
+    "garage.homeCardLabel":
+        "Chip のガレージを開く",
+    "chip.garage.title":
+        "Chip のガレージ",
+    "chip.garage.desc":
+        "Chip の帽子やゴーグル、マフラー、そして 9KShip のパーツ。ゲームで遊んで旅を進めるともらえて、次に何がもらえるかいつでも分かります。",
+    "chip.garage.cta":
+        "ガレージを開く",
 };
 
 export default ja;

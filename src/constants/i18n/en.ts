@@ -3700,7 +3700,7 @@ const en: Catalogue = {
     "story.lockedText":
         "This chapter is waiting for your planet to reach level {level}.",
     "story.chipAlt":
-        "Chíp, the navigator robot of Station 9K",
+        "Chíp, the navigator fox of Station 9K",
     "story.tet.title":
         "{group}'s Tết goal",
     "story.tet.count":
@@ -5705,7 +5705,11 @@ const en: Catalogue = {
     "seo.chip.title":
         "Chíp’s phone: 7 days exploring Earth",
     "seo.chip.description":
-        "One message a day from Chíp, the navigator robot: true stories about wind, rain and seasons, pick an answer, then play a short game. Free.",
+        "One message a day from Chíp, the navigator fox: true stories about wind, rain and seasons, pick an answer, then play a short game. Free.",
+    "seo.chipFamily.title":
+        "The Cún family: Chíp’s family",
+    "seo.chipFamily.description":
+        "Meet the ten members of the Cún family, Chíp’s four generations: grandparents tell Earth stories, Dad builds 9KShip, Mom drives 9KCar, siblings lead the planet stages.",
     "chip.open":
         "Messages from Chíp",
     "chip.new":
@@ -5758,6 +5762,36 @@ const en: Catalogue = {
         "Open the sky",
     "owngame.g9k-co-vua-thang-dau.title":
         "Chess Ladder",
+    "seo.chipHome.title":
+        "Chip’s home",
+    "seo.chipHome.description":
+        "Visit Chip, Game9K’s fox navigator: feed, pet and watch Chip grow as you play games. Free, nothing for sale.",
+    "chip.card.home":
+        "Chip’s home",
+    "chip.card.hide":
+        "Hide Chip on the home page",
+    "chip.card.say.happy":
+        "What shall we play today?",
+    "chip.card.say.excited":
+        "You beat your record! I’m so happy!",
+    "chip.card.say.curious":
+        "A new game? I’m so curious!",
+    "chip.card.say.full":
+        "I’m full, thank you!",
+    "chip.card.say.sleepy":
+        "I’m a bit sleepy. Shall we rest?",
+    "chip.card.say.asleep":
+        "Chip is asleep. See you tomorrow!",
+    "garage.homeCard":
+        "Garage",
+    "garage.homeCardLabel":
+        "Open Chip's Garage",
+    "chip.garage.title":
+        "Chip's Garage",
+    "chip.garage.desc":
+        "Hats, goggles and scarves for Chip, and parts for the 9KShip. Earn them by playing and travelling the Journey, and always know what comes next.",
+    "chip.garage.cta":
+        "Open the Garage",
 };
 
 export default en;
