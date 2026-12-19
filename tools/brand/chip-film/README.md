@@ -1,0 +1,31 @@
+# Mã dựng phim hoạt hình Chip (ChipFox)
+
+Dựng intro logo, phim 30 giây và phim 90 giây ở [`docs/video/chip-phim-intro/`](../../../docs/video/chip-phim-intro/README.md). Chạy offline: SVG vẽ bằng mã, Playwright (đã cài sẵn) chụp từng khung 30 khung/giây, ffmpeg ghép, numpy tổng hợp âm thanh.
+
+```bash
+node tools/brand/chip-film/check-rig.cjs            # Chip của phim trùng hình gốc đã duyệt (6 tư thế)
+node tools/brand/chip-film/render.cjs 30s           # 16:9 và 9:16, phụ đề VI in lên hình, kèm .srt VI và EN
+node tools/brand/chip-film/render.cjs 90s --aspect 169,916,11
+node tools/brand/chip-film/render.cjs intro --aspect 169 --lang en
+node tools/brand/chip-film/render.cjs 30s --stills 1.5,10.4 --aspect 916   # ảnh tĩnh để soát
+node tools/brand/chip-film/poster.cjs               # poster, thumbnail, ảnh bìa
+node tools/brand/chip-film/sheet.cjs                # bộ hình SVG nhân vật, bối cảnh, đạo cụ
+```
+
+Khung ảnh tạm nằm ở `.cache/` (không commit). Một phút phim 16:9 mất khoảng 1 phút dựng trên máy 4 nhân.
+
+| File | Việc |
+| --- | --- |
+| `ease.cjs` | easing, khoá thời gian, lò xo, nhịp chớp mắt, cú nhảy squash and stretch |
+| `rig.cjs` | Chip có khớp: chép đúng nét `tools/brand/chip-fox/make.cjs` (PR #187), thêm chớp mắt, liếc, khẩu hình A/O/E/M theo âm tiết, tay nội suy giữa tư thế, chân bước, đuôi, khăn, tai, co giãn |
+| `check-rig.cjs` | so từng điểm ảnh Chip của phim với `docs/brand/chip-fox/*.svg` |
+| `ship.cjs` | 9KShip và 9KCar, **tách riêng để thay**: dùng `filmShip` và xe của `tools/brand/9kship/ships.cjs` khi PR #195 merge, còn không thì hình tạm |
+| `world.cjs` | trời, đồi, cây, mây, chim, vũ trụ, Trái Đất, Mặt Trăng, hành tinh, phòng khách, sân chơi, Garage, điện thoại, màn game, QR minh hoạ, XP, khói, sao giấy, logo |
+| `props90.cjs` | đạo cụ phim 90 giây: kệ game minh hoạ, Trái Đất mini, bản đồ 10 chặng theo kinh độ thật, cờ, bóng, ghế, trời chiều và bình minh, Sao Hỏa |
+| `kit.cjs` | đặt Chip, người, tàu; máy quay, parallax; Chip "sống" (thở, chớp mắt, đuôi, khăn) |
+| `core.cjs` | ghép cảnh, chuyển cảnh (mờ, vòng tròn, quét, loé trắng), phụ đề, nhãn, .srt, danh sách tiếng động |
+| `film-intro.cjs`, `film-30s.cjs`, `film-90s.cjs` | ba phim, mỗi cảnh một hàm `draw(t, ctx)` cho 16:9, 9:16, 1:1 |
+| `audio.py` | nhạc và tiếng động tự tổng hợp (mượn hàm của `tools/film/audio.py`) |
+| `render.cjs`, `poster.cjs`, `sheet.cjs`, `contact.cjs` | quay, ảnh bìa, bộ hình, bảng xem nhanh |
+
+Không sửa file nào của `tools/brand/chipfox-brand/` (chỉ `require` lib.cjs).
