@@ -1,6 +1,6 @@
 # Phim hoạt hình intro Chip (ChipFox) · Game9K
 
-Ngày: 19/12/2026. Trạng thái: **bản dựng đầu, chờ duyệt**. Phụ thuộc PR #193 (brand book ChipFox, kịch bản 10 và 11 đã duyệt). 9KShip hướng B và 9KCar hướng A là bản chính thức của PR #195 (đã merge).
+Ngày: 19/12/2026. Trạng thái: **đã merge (#201), đang cập nhật ở #225**. Phụ thuộc PR #193 (brand book ChipFox, kịch bản 10 và 11 đã duyệt). 9KShip hướng B và 9KCar hướng A là bản chính thức của PR #195 (đã merge).
 
 Ba phim hoạt hình thật (30 khung/giây, có easing, squash and stretch, chớp mắt, khẩu hình, đuôi đung đưa, parallax, chuyển cảnh), dựng hoàn toàn bằng mã trong repo, không cần mạng:
 
@@ -92,7 +92,7 @@ Cảnh 3, 4, 5, 7, 8 dùng **ảnh quay màn hình thật** của bản build tr
 | 3 | `/play`: cuộn qua các kệ game | Ảnh bìa game bên thứ ba là ảnh ngoài, bị chặn và thay bằng ô màu trơn; ảnh bìa game tự làm giữ nguyên |
 | 4 | Thẻ "Ghép số 2048" trên `/play`, rồi `/g/merge-2048.html` | Ngón tay hoạt hình chạm đúng thẻ, thẻ phóng thành game, phím mũi tên ghép ô thật |
 | 5 | Trang nhóm gia đình, phần "Mời thêm người": **mã QR mời vào nhóm** | Nhóm mẫu "Nhà mình" của `tools/screens/group-fixtures.ts` (tên, số liệu, mã K7M2QX đều bịa; QR trỏ về máy quay, không dẫn tới nhóm thật) |
-| 7 | Trang nhóm gia đình, nút "Xem 3D": **Trái Đất 3D của nhóm** (`src/features/pocket-world`) | Cắt tròn quanh quả cầu đang tự xoay. Nhóm mẫu chưa hiện cối xay gió, nên câu thứ hai của Chip đổi thành "Nhìn kìa, mây đang trôi quanh làng mình!" (chờ duyệt) |
+| 7 | Trang nhóm gia đình, nút "Xem 3D": **Trái Đất 3D của nhóm** (`src/features/pocket-world`) | Cắt tròn quanh quả cầu đang tự xoay. Nhóm mẫu chưa hiện cối xay gió, nên câu thứ hai của Chip đổi thành "Nhìn kìa, mây đang trôi quanh làng mình!" (**chủ dự án duyệt 20/12/2026**) |
 | 8 | `/g/snow-duel.html`: đấu máy, ngắm, ném | |
 
 Người chơi giả: trang nhóm nhận phiên "đã đăng nhập" và dữ liệu nhóm giả (như `tools/screens/group-shots.cjs`); các trang khác "chưa đăng nhập"; mọi địa chỉ ngoài máy bị chặn, không gọi mạng ra ngoài. Khung quay nằm ở `.cache/` (không commit); thiếu thì phim tự dùng màn minh hoạ.
@@ -106,8 +106,7 @@ Người chơi giả: trang nhóm nhận phiên "đã đăng nhập" và dữ li
 ## Việc còn chờ
 
 1. **Lời đọc VI/EN** (người lồng tiếng có hợp đồng) theo [`long-tieng.md`](long-tieng.md), và **duyệt nhạc** theo [`nghe-duyet/`](nghe-duyet/): việc của chủ dự án. Khi có file giọng, ghép vào phim (thêm một bước trộn giọng vào `render.cjs`).
-2. **Câu thoại cảnh 7** đổi khỏi kịch bản 11 cho khớp hình 3D thật (xem bảng trên): chờ duyệt. Muốn giữ câu cối xay gió thì cần nhóm mẫu có cối xay gió trong làng rồi quay lại.
-3. **Tàu lắp dần:** 9KShip chính thức chỉ có 4 nấc lắp, phim đổi nấc kèm cú nảy nhỏ. Muốn lắp mượt từng mảnh thì `filmShip` cần thêm tham số tiến độ.
+2. **Tàu lắp dần:** 9KShip chính thức chỉ có 4 nấc lắp, phim đổi nấc kèm cú nảy nhỏ. Muốn lắp mượt từng mảnh thì `filmShip` cần thêm tham số tiến độ.
 
 ## Dung lượng
 
