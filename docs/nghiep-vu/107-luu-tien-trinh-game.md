@@ -1,4 +1,4 @@
-# 98 · Lưu tiến trình từng game
+# 107 · Lưu tiến trình từng game
 
 Lập ngày 23/12/2026.
 
@@ -15,7 +15,7 @@ Lập ngày 23/12/2026.
 | Chuẩn bản lưu và bộ kiểm | `src/lib/save/standard.ts` |
 | Trả lời game, giữ trên máy, gửi lên tài khoản | `src/lib/save/desk.ts`, nối vào trang chơi ở `src/components/play/use-game-save.ts` |
 | Chọn bản nào khi hai máy khác nhau | `src/lib/save/decide.ts` |
-| Bảng `GameSave`, API `GET`/`PUT /api/player/saves` | migration `20270126090000_game_save`, `src/lib/save/server.ts` |
+| Bảng `GameSave`, API `GET`/`PUT /api/player/saves` | migration `20270126110000_game_save`, `src/lib/save/server.ts` |
 | Hộp hỏi, dòng "ván mới", danh sách "Đang chơi dở" | `src/components/saves/` |
 | Công cụ cho studio | `/playground/test-game#saved-progress`, `kits/starter-html5/` |
 
@@ -76,7 +76,7 @@ Luật:
 
 ## 5. Database
 
-Migration `20270126090000_game_save`: bảng `GameSave`, khoá (`playerId`, `gameSlug`). RLS bật, thu quyền `anon` và `authenticated`, CHECK 64 KB cho dạng chữ của `jsonb` (rộng hơn 32 KB vì Postgres thêm dấu cách). Xoá tài khoản thì xoá theo. `rev` tăng mỗi lần ghi, và mỗi lần ghi phải nêu `rev` đã thấy, nên hai máy ghi cùng lúc thì một máy được báo.
+Migration `20270126110000_game_save`: bảng `GameSave`, khoá (`playerId`, `gameSlug`). RLS bật, thu quyền `anon` và `authenticated`, CHECK 64 KB cho dạng chữ của `jsonb` (rộng hơn 32 KB vì Postgres thêm dấu cách). Xoá tài khoản thì xoá theo. `rev` tăng mỗi lần ghi, và mỗi lần ghi phải nêu `rev` đã thấy, nên hai máy ghi cùng lúc thì một máy được báo.
 
 Chưa áp migration thì API trả 503 và game vẫn lưu trên máy bình thường.
 

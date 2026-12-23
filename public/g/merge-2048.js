@@ -3,7 +3,7 @@
     var $ = function (id) { return document.getElementById(id); };
     var COLORS = { 2: '#ede9fe', 4: '#ddd6fe', 8: '#fde68a', 16: '#fcd34d', 32: '#fbbf24', 64: '#fb923c', 128: '#f472b6', 256: '#34d399', 512: '#22d3ee', 1024: '#60a5fa', 2048: '#facc15' };
     var grid, score;
-    // Saved round (docs/nghiep-vu/98): the seed and the moves, never the board or the score. Both are worked out
+    // Saved round (docs/nghiep-vu/107): the seed and the moves, never the board or the score. Both are worked out
     // again by playing the moves, so a changed save cannot hold a score nobody played.
     var SAVE = 1, MOVES = { l: 'left', r: 'right', u: 'up', d: 'down' }, MOST = 30000, seed = 0, drawn = 0, moves = '';
     /** The same seed gives the same tiles in the same order. */

@@ -76,7 +76,7 @@ const KidBlocked = dynamic(() => import('@/src/components/play/kid-blocked'), {
     loading: () => <div className="min-h-[420px] w-full rounded-xl bg-color_sec lg:min-h-[480px]" aria-hidden />,
 });
 const ShareSheet = dynamic(() => import('@/src/components/share/share-sheet').then((m) => m.ShareSheet), { ssr: false });
-// Saved progress (doc 98): only when two devices hold different progress, or a new round is played while an unfinished one is kept.
+// Saved progress (doc 107): only when two devices hold different progress, or a new round is played while an unfinished one is kept.
 const SaveChoice = dynamic(() => import('@/src/components/saves/save-panel').then((m) => m.SaveChoice), { ssr: false });
 const FreshRoundNote = dynamic(() => import('@/src/components/saves/save-panel').then((m) => m.FreshRoundNote), { ssr: false });
 // Khoảnh khắc Game9K (doc 48): only after "Gửi khoảnh khắc" is pressed.

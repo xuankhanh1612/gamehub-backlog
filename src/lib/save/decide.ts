@@ -1,4 +1,4 @@
-/** Which copy to play on when this device and the account hold a game's progress (docs/nghiep-vu/98 §4). Pure. */
+/** Which copy to play on when this device and the account hold a game's progress (docs/nghiep-vu/107 §4). Pure. */
 import type { LocalSave } from './book';
 import { clearlyFurther, isEmpty, type GameSave } from './standard';
 

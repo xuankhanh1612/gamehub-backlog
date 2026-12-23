@@ -2577,7 +2577,7 @@ model SearchConsoleDay {
   @@index([slug, day], name: "idx_search_console_day_slug")
 }
 
-/// Tiến trình từng game của một tài khoản (docs/nghiep-vu/98). Chỉ để chơi tiếp: không bảng xếp hạng nào đọc bảng này.
+/// Tiến trình từng game của một tài khoản (docs/nghiep-vu/107). Chỉ để chơi tiếp: không bảng xếp hạng nào đọc bảng này.
 model GameSave {
   playerId   String    @db.Uuid
   gameSlug   String    @db.VarChar(64)

@@ -1,4 +1,4 @@
--- Lưu tiến trình game (docs/nghiep-vu/98): one row per player and game, size and shape are held by CHECK,
+-- Lưu tiến trình game (docs/nghiep-vu/107): one row per player and game, size and shape are held by CHECK,
 -- a write names the revision it saw, the row goes with the account, the browser roles cannot reach it, and a
 -- save never becomes a record. The app's own statements run in tests/player/game-save-db.test.ts.
 do $$

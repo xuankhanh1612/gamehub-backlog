@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * "Lưu tiến trình" for studios (docs/nghiep-vu/98-luu-tien-trinh-game.md §3): the two SDK calls, the rules, a
+ * "Lưu tiến trình" for studios (docs/nghiep-vu/107-luu-tien-trinh-game.md §3): the two SDK calls, the rules, a
  * checker that runs in this page, and a real try: the game opened above saves into this page's memory and
  * gets it back when it is opened again.
  */

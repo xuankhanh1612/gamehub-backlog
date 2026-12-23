@@ -1,4 +1,4 @@
-/** Wording of saved progress on the play page and in the notebook (docs/nghiep-vu/98-luu-tien-trinh-game.md). Vietnamese and English are here; the other ten languages are in copy-locales/, loaded when chosen. */
+/** Wording of saved progress on the play page and in the notebook (docs/nghiep-vu/107-luu-tien-trinh-game.md). Vietnamese and English are here; the other ten languages are in copy-locales/, loaded when chosen. */
 import { useLanguage } from '@/src/context/languageContext';
 import { usePageCopy, type CopyLoaders } from '@/src/lib/i18n/use-page-copy';
 

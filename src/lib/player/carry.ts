@@ -1,6 +1,6 @@
 /**
  * What moves with the player on sign-in and leaves on sign-out besides identity.ts's own rows: the study
- * notebook (doc 97) and saved games (doc 98). One download, only then, so no page carries it.
+ * notebook (doc 97) and saved games (doc 107). One download, only then, so no page carries it.
  */
 import { dropBook, moveBook } from '@/src/lib/learn/book';
 import { dropSaves, moveSaves } from '@/src/lib/save/book';

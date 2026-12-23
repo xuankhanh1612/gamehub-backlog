@@ -1,5 +1,5 @@
 /**
- * The Game9K save standard, version 1 (docs/nghiep-vu/98-luu-tien-trinh-game.md §3): what a game hands to
+ * The Game9K save standard, version 1 (docs/nghiep-vu/107-luu-tien-trinh-game.md §3): what a game hands to
  * G9K.save() and gets back from G9K.load(). One shape for Game9K's own games and every studio's:
  *
  *   { version, level?, score?, progress?, done?, data?, round? }

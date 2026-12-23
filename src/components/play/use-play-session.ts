@@ -64,7 +64,7 @@ export interface PlaySession {
     /** D3: current continuous stretch (ms) and a way to restart it. */
     continuousMs: () => number;
     resetContinuous: () => void;
-    /** Saved progress (doc 98): the question when two devices differ, and why this visit starts a new round. */
+    /** Saved progress (doc 107): the question when two devices differ, and why this visit starts a new round. */
     saves: GameSaveUi;
     /** D3: stop (true) or resume counting, e.g. behind the break screen. */
     halt: (on: boolean) => void;
@@ -120,7 +120,7 @@ export function usePlaySession(gameSlug: string, gameUrl: string, frameRef: RefO
     const frameAt = useRef(Date.now());
     const readySent = useRef(false);
     const errorsSent = useRef(0);
-    /** Notes this page view has already passed on (docs/nghiep-vu/97). */
+    /** Notes this page view has already passed on (docs/nghiep-vu/101). */
     const learnt = useRef(new Set<string>());
     const keeper = useRef(player);
     useEffect(() => {

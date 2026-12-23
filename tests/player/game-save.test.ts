@@ -1,4 +1,4 @@
-// Lưu tiến trình game (docs/nghiep-vu/98-luu-tien-trinh-game.md): SDK, chuẩn bản lưu, máy và tài khoản, ba game mẫu.
+// Lưu tiến trình game (docs/nghiep-vu/107-luu-tien-trinh-game.md): SDK, chuẩn bản lưu, máy và tài khoản, ba game mẫu.
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

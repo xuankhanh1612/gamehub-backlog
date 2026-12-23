@@ -147,7 +147,7 @@
     };
 
     /**
-     * "Chơi lại từ đầu" for a waiting or pause screen (docs/nghiep-vu/98-luu-tien-trinh-game.md): a small button that
+     * "Chơi lại từ đầu" for a waiting or pause screen (docs/nghiep-vu/107-luu-tien-trinh-game.md): a small button that
      * asks once, in its own place. StartOver({ text: T(what is lost), cls: the game's button class, go: function }).
      * go() calls G9K.clearSave() and puts the game back to its beginning.
      */

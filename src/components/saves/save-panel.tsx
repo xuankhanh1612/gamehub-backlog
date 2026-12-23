@@ -1,6 +1,6 @@
 'use client';
 
-/** What the play page says about saved progress (docs/nghiep-vu/98 §2): one question when two devices differ, and one line when a new round is played while an unfinished one is kept. */
+/** What the play page says about saved progress (docs/nghiep-vu/107 §2): one question when two devices differ, and one line when a new round is played while an unfinished one is kept. */
 
 import { useEffect, useRef } from 'react';
 import { useLanguage } from '@/src/context/languageContext';

@@ -1,4 +1,4 @@
-// Lưu tiến trình game (docs/nghiep-vu/98-luu-tien-trinh-game.md): on the play page a game opens where the player left it,
+// Lưu tiến trình game (docs/nghiep-vu/107-luu-tien-trinh-game.md): on the play page a game opens where the player left it,
 // "Chơi lại từ đầu" asks once, a challenge starts a new round, two devices ask one question, /me/notebook lists what
 // is unfinished, and the studio tester gives a save back. SAVE_SHOTS=<dir> saves pictures.
 import { test } from 'node:test';

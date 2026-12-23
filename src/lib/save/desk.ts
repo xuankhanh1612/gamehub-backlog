@@ -1,5 +1,5 @@
 /**
- * The play page's side of G9K.load / G9K.save / G9K.clearSave (docs/nghiep-vu/98-luu-tien-trinh-game.md §4).
+ * The play page's side of G9K.load / G9K.save / G9K.clearSave (docs/nghiep-vu/107-luu-tien-trinh-game.md §4).
  * One desk per open game: it answers the frame, keeps each save in IndexedDB, and sends an account's saves to
  * the server now and then. Free of React; loaded by use-game-save.ts only when a game asks for its save.
  *

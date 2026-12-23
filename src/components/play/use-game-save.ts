@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Saved progress on the play screen (docs/nghiep-vu/98-luu-tien-trinh-game.md): passes the game's
+ * Saved progress on the play screen (docs/nghiep-vu/107-luu-tien-trinh-game.md): passes the game's
  * G9K.load / save / clearSave to the desk (src/lib/save/desk.ts, downloaded when a game first asks) and
  * holds the one question a player may be asked, when two devices differ. While a round is on nothing shows.
  */

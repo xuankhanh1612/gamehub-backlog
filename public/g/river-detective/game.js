@@ -14,7 +14,7 @@
     var HOME = ico('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'), CLOSE = ico('<path d="M6 6l12 12M18 6L6 18"/>'), UP = ico('<path d="M12 20V5M5 12l7-7 7 7"/>'), UNDO = ico('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'), AGAIN = ico('<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>'), BULB = ico('<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0l-1 2H9z"/>');
     function star(on) { return '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 5l7.6 16 17.4 2.3-12.7 12.1 3.2 17.3L30 44.2 14.5 52.7l3.2-17.3L5 23.3 22.4 21z" fill="' + (on ? '#ffc52e' : '#e3e6f0') + '" stroke="' + (on ? '#b87900' : '#c3c9da') + '" stroke-width="3.5" stroke-linejoin="round"/></svg>'; }
 
-    // ─── What is kept for the next visit (docs/nghiep-vu/98): Game9K holds it, per player ───
+    // ─── What is kept for the next visit (docs/nghiep-vu/107): Game9K holds it, per player ───
     var SAVE = 1, kept = blank();
     function blank() { return { stars: { kg: [], guard: [], lamp: [] }, plays: 0, day: {} }; }
     /** Anything that came from outside, as this game would have written it. */

@@ -162,7 +162,7 @@ test('first load unchanged in kind: the chapter code and the textures load only 
     for (const m of Mat.MATS) assert.match(m.flat, /^#[0-9a-f]{6}$/);
     const first = [PAGE, 'public/g/shell.css', ...scripts.map((s) => `public/g/${s}`)];
     const gz = first.reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0);
-    // Limits raised by about 10 KB (3 KB gzip) on 23/12/2026: G9K.load/save in g9k.js and StartOver in shell.js (doc 98), shared by every game.
+    // Limits raised by about 10 KB (3 KB gzip) on 23/12/2026: G9K.load/save in g9k.js and StartOver in shell.js (doc 107), shared by every game.
     assert.ok(gz < 53_000, `${gz} bytes gzip`);
     assert.ok(statSync(MAT).size < 40_000, 'the chapter code stays small');
 });

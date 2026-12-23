@@ -1,6 +1,6 @@
 'use client';
 
-/** "Đang chơi dở" at the top of the study notebook (docs/nghiep-vu/98 §2): the games this player can go back to, where they left off. No count, no dot, no reminder. */
+/** "Đang chơi dở" at the top of the study notebook (docs/nghiep-vu/107 §2): the games this player can go back to, where they left off. No count, no dot, no reminder. */
 
 import { useEffect, useState } from 'react';
 import Link from '@/src/components/locale-link';

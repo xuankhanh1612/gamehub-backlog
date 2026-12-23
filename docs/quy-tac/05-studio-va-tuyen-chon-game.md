@@ -35,8 +35,8 @@ Ví dụ đã chấm (17/12/2026, `docs/danh-gia-quinta-cabacos-va-pelican.md`):
   - `G9K.ready()`: game đã chơi được;
   - `G9K.loading(pct)`: phần trăm đang tải;
   - sự kiện `round_start` / `round_end`;
-  - `G9K.learn(id)` (không bắt buộc, 23/12/2026): gửi **mã** một mục kiến thức vào Sổ tay học tập của người chơi. Chữ nằm trong `g9k-notes.json` và chỉ hiện sau khi người của Game9K đọc và duyệt; trang không bao giờ hiện chữ do khung game gửi lên ([tài liệu 97](../nghiep-vu/97-chip-goi-y-va-so-tay-hoc-tap.md) §4);
-- **Lưu tiến trình** (chủ dự án 23/12/2026): game của studio có thể gọi `G9K.save()` và `G9K.load()` để người chơi quay lại đúng màn. Tối đa 32 KB, không có thông tin người chơi. Bản lưu chỉ để chơi tiếp, không vào bảng xếp hạng. Chuẩn: `docs/nghiep-vu/98-luu-tien-trinh-game.md`.
+  - `G9K.learn(id)` (không bắt buộc, 23/12/2026): gửi **mã** một mục kiến thức vào Sổ tay học tập của người chơi. Chữ nằm trong `g9k-notes.json` và chỉ hiện sau khi người của Game9K đọc và duyệt; trang không bao giờ hiện chữ do khung game gửi lên ([tài liệu 101](../nghiep-vu/101-chip-goi-y-va-so-tay-hoc-tap.md) §4);
+  - `G9K.save()` và `G9K.load()` (không bắt buộc, chủ dự án 23/12/2026): lưu tiến trình để người chơi quay lại đúng màn. Tối đa 32 KB, không có thông tin người chơi. Bản lưu chỉ để chơi tiếp, không vào bảng xếp hạng ([tài liệu 107](../nghiep-vu/107-luu-tien-trinh-game.md));
   - có lớp tương thích với PokiSDK và CrazyGames.SDK;
   - tự báo loại lỗi, không gửi dữ liệu người chơi.
 

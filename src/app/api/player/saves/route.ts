@@ -9,7 +9,7 @@ import { listGameSaves, readGameSave, writeGameSave } from '@/src/lib/save/serve
 import { checkSave, SAVE_MAX_BYTES } from '@/src/lib/save/standard';
 
 /**
- * Saved progress of an account (docs/nghiep-vu/98-luu-tien-trinh-game.md). A guest's stays on the device.
+ * Saved progress of an account (docs/nghiep-vu/107-luu-tien-trinh-game.md). A guest's stays on the device.
  *
  *   GET ?game=<slug>  → { save: { state, rev, at } | null, now }
  *   GET               → { saves: [{ game, level, score, open, rev, at }], now }: no contents

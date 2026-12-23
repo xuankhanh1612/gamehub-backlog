@@ -106,7 +106,7 @@ export type SdkMessage =
     | { type: 'error'; kind: string }
     /** A note for the study notebook: its id only, kept when Game9K has approved it for that game (src/lib/learn). */
     | { type: 'learn'; id: string }
-    /** Saved progress (doc 98): asked for, handed over, thrown away. What is in it is checked by src/lib/save. */
+    /** Saved progress (doc 107): asked for, handed over, thrown away. What is in it is checked by src/lib/save. */
     | { type: 'load'; own: unknown }
     | { type: 'save'; state: unknown; moved: boolean }
     | { type: 'clear' };

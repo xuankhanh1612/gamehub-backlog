@@ -1,4 +1,4 @@
-/** The account's saved progress in "GameSave" (docs/nghiep-vu/98-luu-tien-trinh-game.md §5). Written only here; no score, record or challenge reads it. */
+/** The account's saved progress in "GameSave" (docs/nghiep-vu/107-luu-tien-trinh-game.md §5). Written only here; no score, record or challenge reads it. */
 import { prisma } from '@/src/lib/prisma';
 import type { RemoteSave } from './decide';
 import { clearlyFurther, type GameSave } from './standard';

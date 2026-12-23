@@ -318,7 +318,7 @@
         return s;
     }
     /**
-     * The save of docs/nghiep-vu/98: `data` is what every session keeps, `round` the session on the bench.
+     * The save of docs/nghiep-vu/107: `data` is what every session keeps, `round` the session on the bench.
      * Without a round (`over`, or a challenge) the next opening starts a new session with the same notebook.
      */
     var SAVE = 1, LASTING = ['pages', 'sessions', 'best', 'bestBy', 'book', 'known', 'home'];
