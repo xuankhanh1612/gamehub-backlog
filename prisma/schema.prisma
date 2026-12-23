@@ -539,6 +539,7 @@ model Player {
   pushSubscriptions PushSubscription[]
   chipChoices       ChipChoice[]
   gameNotes         GameNote[]
+  gameSaves         GameSave[]
   momentViews       GroupMomentView[]
   momentReportsMade GroupMomentReport[]   @relation("MomentReporter")
   momentReportsGot  GroupMomentReport[]   @relation("MomentReported")
@@ -2574,4 +2575,20 @@ model SearchConsoleDay {
 
   @@id([day, url, query])
   @@index([slug, day], name: "idx_search_console_day_slug")
+}
+
+/// Tiến trình từng game của một tài khoản (docs/nghiep-vu/98). Chỉ để chơi tiếp: không bảng xếp hạng nào đọc bảng này.
+model GameSave {
+  playerId   String    @db.Uuid
+  gameSlug   String    @db.VarChar(64)
+  version    Int
+  data       Json? // { version, level, score, progress, done, data, round }; null: đã chơi lại từ đầu
+  rev        Int       @default(1)
+  updatedAt  DateTime  @default(now()) @db.Timestamptz
+  previous   Json? // bản dự phòng gần nhất
+  previousAt DateTime? @db.Timestamptz
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade, map: "GameSave_player_fkey")
+
+  @@id([playerId, gameSlug])
 }

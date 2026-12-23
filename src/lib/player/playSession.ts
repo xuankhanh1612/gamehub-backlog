@@ -105,7 +105,11 @@ export type SdkMessage =
     | { type: 'ready' }
     | { type: 'error'; kind: string }
     /** A note for the study notebook: its id only, kept when Game9K has approved it for that game (src/lib/learn). */
-    | { type: 'learn'; id: string };
+    | { type: 'learn'; id: string }
+    /** Saved progress (doc 98): asked for, handed over, thrown away. What is in it is checked by src/lib/save. */
+    | { type: 'load'; own: unknown }
+    | { type: 'save'; state: unknown; moved: boolean }
+    | { type: 'clear' };
 
 /** An error kind as g9k.js sends it: a class name, nothing else. */
 export const ERROR_KIND_RE = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
@@ -157,6 +161,9 @@ export function parseSdkMessage(data: unknown, origin: string, allowedOrigins: r
         const id = (data as { id?: unknown }).id;
         return typeof id === 'string' && NOTE_ID_RE.test(id) ? { type: 'learn', id } : null;
     }
+    if (type === 'g9k:load') return { type: 'load', own: (data as { own?: unknown }).own ?? null };
+    if (type === 'g9k:save') return { type: 'save', state: (data as { state?: unknown }).state, moved: (data as { moved?: unknown }).moved === true };
+    if (type === 'g9k:clear') return { type: 'clear' };
     if (type === 'g9k:coop') {
         const via = (data as { via?: unknown }).via;
         const players = (data as { players?: unknown }).players;

@@ -37,6 +37,16 @@
  *   copy in the player's study notebook (/me/notebook). Only the id travels; an id that
  *   is not in the approved file is ignored. Format and checker: /playground/test-game#study-notes
  *
+ * SAVED PROGRESS (optional: levels, or a long round). Fields, limits and checker: /playground/test-game#saved-progress
+ *
+ *   G9K.load().then(function (save) { ... });   // once, before the first screen; null when there is none
+ *   G9K.save({ version: 1, level: 4, score: 1200, progress: 37, data: { stars: [3, 2] }, round: { moves: 'lurd' } });
+ *   G9K.clearSave();                            // "Start over", once the player has confirmed
+ *
+ *   data stays from round to round; round is the unfinished one, left out by load() when the visit must start
+ *   a new round (a challenge). At most 32 KB of JSON, nothing about the player, never on every frame.
+ *   From your own localStorage key, once: G9K.load({ oldKey: 'my-key', convert: function (text) { return save; } }).
+ *
  * ERRORS: once this file is on the page, an uncaught error or a rejected
  * promise is reported as { type: 'g9k:error', kind } where kind is only the
  * error's class name (TypeError, ScriptError...). No message, no stack, no
@@ -61,6 +71,11 @@
     var lastPct = -1;
     var errorsSent = 0;
     var kindsSent = {};
+
+    // Saved progress: '' until load() has answered, then 'page' (Game9K keeps it) or 'own' (this browser does).
+    var SAVE_MAX = 32768, SAVE_GAP = 1000, SAVE_WAIT = 2500;
+    var SAVE_FIELDS = ['version', 'level', 'score', 'progress', 'done', 'data', 'round'];
+    var keeper = '', loading = null, waitingText = null, sentAt = 0, saveTimer = null, movingKey = null;
 
     function warn(text) {
         if (window.console) console.warn('[G9K] ' + text);
@@ -92,6 +107,42 @@
         errorsSent++;
         kindsSent[kind] = true;
         post({ type: 'g9k:error', kind: kind });
+    }
+
+    // ─── Saved progress ──────────────────────────────────────────────────────
+    function refuse(text) {
+        if (window.console) (console.error || console.warn).call(console, '[G9K] save() refused: ' + text);
+        return null;
+    }
+    /** The save as text, or null with the reason in the console. The same rules as src/lib/save/standard.ts. */
+    function saveText(state) {
+        if (!state || typeof state !== 'object' || Array.isArray(state)) return refuse('it needs an object such as { version: 1, level: 3, data: {} }.');
+        for (var k in state) if (SAVE_FIELDS.indexOf(k) === -1) return refuse('"' + k + '" is not a field of a save. Put your own values inside data or round.');
+        if (typeof state.version !== 'number' || state.version % 1 || state.version < 1 || state.version > 9999) return refuse('version must be a whole number from 1 to 9999.');
+        for (var i = 1; i < 4; i++) {
+            var n = state[SAVE_FIELDS[i]];
+            if (n !== undefined && n !== null && (typeof n !== 'number' || n % 1 || n < 0 || n > 1e12)) return refuse(SAVE_FIELDS[i] + ' must be a whole number, 0 or more.');
+        }
+        var text, bytes;
+        try { text = JSON.stringify(state); bytes = unescape(encodeURIComponent(text)).length; } catch (e) { return refuse('it is not plain JSON.'); }
+        if (bytes > SAVE_MAX) return refuse(bytes + ' bytes, and the limit is ' + SAVE_MAX + '. Keep only what is needed to play on.');
+        if (/[^\s"@]+@[^\s"@]+\.[a-z]{2,}/i.test(text)) return refuse('it seems to hold an e-mail address. Nothing about the player may be saved.');
+        return text;
+    }
+    function ownKey() { return 'g9k_save:' + location.pathname; }
+    function stored(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+    function store(key, text) { try { if (text === null) window.localStorage.removeItem(key); else window.localStorage.setItem(key, text); return true; } catch (e) { return false; } }
+    /** What this browser kept while the game was opened without Game9K around it: { state, at } or null. */
+    function ownSave() { try { var o = JSON.parse(stored(ownKey())); return o && o.state ? o : null; } catch (e) { return null; } }
+    function sendSave(moved) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        if (waitingText === null || !keeper) return;
+        var text = waitingText;
+        waitingText = null;
+        sentAt = Date.now();
+        if (keeper === 'page') post({ type: 'g9k:save', state: JSON.parse(text), moved: moved === true });
+        else if (store(ownKey(), '{"at":' + sentAt + ',"state":' + text + '}') && moved === true) store(movingKey, null);
     }
 
     var G9K = {
@@ -126,6 +177,71 @@
             if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(id)) return warn('learn() needs the id of a note, such as "vitamin-c".');
             post({ type: 'g9k:learn', id: id });
         },
+        /** The player's last save, or null. Asks once; later calls get the same answer. */
+        load: function (options) {
+            if (loading) return loading;
+            loading = new Promise(function (done) {
+                var own = ownSave(), timer = null;
+                function finish(state, known, fresh) {
+                    if (window.removeEventListener) window.removeEventListener('message', onAnswer);
+                    clearTimeout(timer);
+                    // Never kept anywhere yet: bring the game's own old localStorage along, once.
+                    var old = !state && !known && options && options.oldKey ? stored(options.oldKey) : null;
+                    if (old !== null) {
+                        var next = null;
+                        try { next = options.convert(old); } catch (e) { /* unreadable: start new */ }
+                        waitingText = next ? saveText(next) : null;
+                        if (waitingText !== null) {
+                            state = JSON.parse(waitingText);
+                            movingKey = options.oldKey; // removed only when the save is known to be kept
+                            sendSave(true);
+                        }
+                    }
+                    if (state && fresh) delete state.round;
+                    done(state || null);
+                }
+                function onAnswer(e) {
+                    var m = e && e.data;
+                    if (!m || e.source !== window.parent || m.type !== 'g9k:restore') return;
+                    if (m.wait) return clearTimeout(timer); // the page is reading, or asking the player
+                    keeper = m.off ? 'own' : 'page';
+                    if (m.off) return finish(own && own.state, !!own, m.fresh);
+                    if (own) store(ownKey(), null); // the page has it now
+                    finish(m.state, m.known, m.fresh);
+                }
+                function alone() { keeper = 'own'; finish(own && own.state, !!own); }
+                if (!framed) return alone();
+                window.addEventListener('message', onAnswer);
+                timer = setTimeout(alone, SAVE_WAIT); // a page that keeps no saves
+                post({ type: 'g9k:load', own: own });
+            });
+            return loading;
+        },
+        /** Keeps where the player is. True when the save is well formed; what is wrong is in the console. */
+        save: function (state) {
+            if (!keeper) { warn('save() before load() has answered; ignored.'); return false; }
+            var text = saveText(state);
+            if (text === null) return false;
+            waitingText = text;
+            var left = sentAt + SAVE_GAP - Date.now();
+            if (left <= 0) sendSave();
+            else if (saveTimer === null) saveTimer = setTimeout(sendSave, left);
+            return true;
+        },
+        /** Start over: forgets the save, the unfinished round included. */
+        clearSave: function () {
+            if (!keeper) return warn('clearSave() before load() has answered; ignored.');
+            clearTimeout(saveTimer);
+            saveTimer = waitingText = null;
+            if (keeper === 'page') post({ type: 'g9k:clear' }); else store(ownKey(), null);
+        },
+        /** For Game9K's page on the same origin: a save still waiting for its second, when the page is being left. */
+        unsaved: function () {
+            var text = keeper === 'page' ? waitingText : null;
+            if (text === null) return null;
+            waitingText = null;
+            return JSON.parse(text);
+        },
         /** The score so far; used by a round that ends without its own number. */
         score: function (score) {
             lastScore = score;
@@ -144,6 +260,18 @@
         },
     };
     window.G9K = G9K;
+
+    if (typeof window.addEventListener === 'function') {
+        window.addEventListener('message', function (e) {
+            var m = e && e.data;
+            if (!m || e.source !== window.parent || m.type !== 'g9k:saved') return;
+            if (!m.ok) return refuse('Game9K answered "' + m.error + '".');
+            if (movingKey) store(movingKey, null);
+            movingKey = null;
+        });
+        window.addEventListener('pagehide', function () { sendSave(); });
+        if (window.document && document.addEventListener) document.addEventListener('visibilitychange', function () { if (document.hidden) sendSave(); });
+    }
 
     // ─── Errors ──────────────────────────────────────────────────────────────
     // Capture phase: a <script> that fails to load fires on the element, not on window.

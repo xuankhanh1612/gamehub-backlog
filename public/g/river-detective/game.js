@@ -14,13 +14,21 @@
     var HOME = ico('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'), CLOSE = ico('<path d="M6 6l12 12M18 6L6 18"/>'), UP = ico('<path d="M12 20V5M5 12l7-7 7 7"/>'), UNDO = ico('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'), AGAIN = ico('<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>'), BULB = ico('<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0l-1 2H9z"/>');
     function star(on) { return '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 5l7.6 16 17.4 2.3-12.7 12.1 3.2 17.3L30 44.2 14.5 52.7l3.2-17.3L5 23.3 22.4 21z" fill="' + (on ? '#ffc52e' : '#e3e6f0') + '" stroke="' + (on ? '#b87900' : '#c3c9da') + '" stroke-width="3.5" stroke-linejoin="round"/></svg>'; }
 
-    // ─── What is kept on this device ───
-    var kept = { stars: { kg: [], guard: [], lamp: [] }, plays: 0, day: {} };
-    try {
-        var old = JSON.parse(localStorage.getItem(KEY) || 'null');
-        if (old) { KINDS.forEach(function (k) { P.LEVELS[k].forEach(function (_, i) { kept.stars[k][i] = Math.max(0, Math.min(3, (old.stars && old.stars[k] && old.stars[k][i]) | 0)); }); }); kept.plays = Math.max(0, old.plays | 0); if (old.day && old.day.n > 0) kept.day = { n: old.day.n | 0, best: old.day.best | 0 }; }
-    } catch (e) { /* unreadable or refused: start again */ }
-    function save() { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { /* not kept */ } }
+    // ─── What is kept for the next visit (docs/nghiep-vu/98): Game9K holds it, per player ───
+    var SAVE = 1, kept = blank();
+    function blank() { return { stars: { kg: [], guard: [], lamp: [] }, plays: 0, day: {} }; }
+    /** Anything that came from outside, as this game would have written it. */
+    function tidy(old) {
+        var k2 = blank(); if (!old || typeof old !== 'object') return k2;
+        KINDS.forEach(function (k) { P.LEVELS[k].forEach(function (_, i) { k2.stars[k][i] = Math.max(0, Math.min(3, (old.stars && old.stars[k] && old.stars[k][i]) | 0)); }); }); k2.plays = Math.max(0, old.plays | 0); if (old.day && old.day.n > 0) k2.day = { n: old.day.n | 0, best: old.day.best | 0 }; return k2;
+    }
+    function pack(k2, round) {
+        var solved = 0, stars = 0; KINDS.forEach(function (k) { P.LEVELS[k].forEach(function (_, i) { var n = k2.stars[k][i] || 0; stars += n; if (n) solved++; }); }); var all = KINDS.reduce(function (n, k) { return n + P.LEVELS[k].length; }, 0);
+        return { version: SAVE, level: Math.min(all, solved + 1), progress: solved * 10 + stars, done: solved === all && !round, data: k2, round: round };
+    }
+    /** The puzzle on the table, as the trips made so far. Today's ferry and a friend's code always start new. */
+    function now() { return s && !s.done && ref && !rival && ref.type !== 'day' ? { type: ref.type, n: ref.n, trips: P.tripsOf(s), hints: s.hints } : null; }
+    function save() { G9K.save(pack(kept, now())); }
     function got(k, i) { return kept.stars[k][i] || 0; }
     function sum(k) { return P.LEVELS[k].reduce(function (n, _, i) { return n + got(k, i); }, 0); }
     function firstOpen(k) { for (var i = 0; i < P.LEVELS[k].length; i++) if (!got(k, i)) return i; return -1; }
@@ -121,19 +129,19 @@
             if (no.why === 'clash') { var a = p.who[no.pair[0]].a, b = p.who[no.pair[1]].a; no.pair.forEach(function (i) { wiggle(cast[i], 'no'); }); toast(fill(A.THINGS[b] ? X.NO.eat : X.NO.scare, { a: T(name(a).toLowerCase(), 'the ' + name(a).toLowerCase()), b: T(name(b).toLowerCase(), (A.THINGS[b] ? '' : 'the ') + name(b).toLowerCase()) }), true); }
             else toast(tx(no.why === 'heavy' ? X.NO.heavy : p.kind === 'lamp' ? X.NO.emptyLamp : X.NO.empty), true); return;
         }
-        busy = true; carry = group; unglow(); hush(); $('toast').hidden = true; FX.sound('drop'); cast.forEach(function (n, i) { n.classList.toggle('sail', i === p.who.length || !!(group >> i & 1)); }); place();
+        save(); busy = true; carry = group; unglow(); hush(); $('toast').hidden = true; FX.sound('drop'); cast.forEach(function (n, i) { n.classList.toggle('sail', i === p.who.length || !!(group >> i & 1)); }); place();
         var mine = s; timer = setTimeout(function () {
             if (s !== mine) return; carry = 0; busy = false; cast.forEach(function (n, i) { if (i < p.who.length) n.classList.remove('sail'); if (group >> i & 1) wiggle(n, 'hop'); }); place(); FX.sound('tap');
             if (s.done) finish(); else if (s.trips === 1 && p.kind !== 'guard') chip('back', p.kind === 'lamp' ? X.TIPS.backLamp : X.TIPS.back); else if (s.trips === 1) chip('alone', X.TIPS.alone);
         }, SAIL);
     }
-    function undo() { if (!s || busy || s.done) return; unglow(); withBoat(true); if (P.undo(s)) { FX.sound('drop'); place(); } }
-    function again() { if (!s || busy) return; unglow(); withBoat(true); P.restart(s); FX.sound('drop'); place(); }
-    function hint() { if (!s || busy || s.done) return; var m = P.hint(s); s.aboard = 0; unglow(); cast.forEach(function (n, i) { if (m >> i & 1) n.classList.add('glow'); }); place(); toast(m ? T('Thử những bạn đang sáng xem', 'Try the ones that glow') : T('Lượt này Chip chèo một mình', 'Chip rows alone this time')); }
+    function undo() { if (!s || busy || s.done) return; unglow(); withBoat(true); if (P.undo(s)) { FX.sound('drop'); place(); save(); } }
+    function again() { if (!s || busy) return; unglow(); withBoat(true); P.restart(s); FX.sound('drop'); place(); save(); }
+    function hint() { if (!s || busy || s.done) return; var m = P.hint(s); s.aboard = 0; save(); unglow(); cast.forEach(function (n, i) { if (m >> i & 1) n.classList.add('glow'); }); place(); toast(m ? T('Thử những bạn đang sáng xem', 'Try the ones that glow') : T('Lượt này Chip chèo một mình', 'Chip rows alone this time')); }
     /** One puzzle opened = one round. Leaving before the end closes it without a score. */
     function leave() { clearTimeout(timer); clearTimeout(chip.t); clearTimeout(toast.t); busy = false; carry = 0; if (inRound) { inRound = false; G9K.roundEnd(); } hush(); $('toast').hidden = true; }
-    function play(r, friend) {
-        var p = P.puzzle(r); if (!p) return home(); leave(); ref = r; rival = friend || 0; s = P.create(p); scene = sceneOf(r); kept.plays++; save(); shut(); $('play').hidden = false; geo = measure(); build(); paint(); snap();
+    function play(r, friend, saved) {
+        var p = P.puzzle(r); if (!p) return home(); leave(); ref = r; rival = friend || 0; s = saved || P.create(p); scene = sceneOf(r); if (!saved) kept.plays++; save(); shut(); $('play').hidden = false; geo = measure(); build(); paint(); snap();
         inRound = true; G9K.roundStart(); var id = 'kind-' + p.kind, first = P.LEVELS[p.kind].every(function (_, i) { return !got(p.kind, i); });
         if (first && p.kind !== 'kg' && !told[id]) chip(id, X.CHAPTERS[p.kind].say); else if (kept.plays <= 3 && !told.on) chip('on', p.kind === 'lamp' ? X.TIPS.onLamp : X.TIPS.on); else toast(title(r));
         $('hull').focus({ preventScroll: true });
@@ -151,13 +159,14 @@
     function head(b, text, fn) { var h = el('div', 'head'), c = button('round', '', fn); c.innerHTML = CLOSE; c.setAttribute('aria-label', T('Đóng', 'Close')); put(b, put(h, el('h1', '', text), c)); }
     function show(list, wrap) { var d = el(wrap || 'div'); d.innerHTML = list.map(A.svg).join(''); return d; }
     function home() {
-        leave(); s = null; ref = null; $('play').hidden = true; scene = 'morning'; resize(); var b = sheet('home'), n = nextUp();
+        leave(); s = null; ref = null; if (kept.plays) save(); $('play').hidden = true; scene = 'morning'; resize(); var b = sheet('home'), n = nextUp();
         var pic = el('div', 'pic'), k = document.createElement('canvas'); pic.appendChild(k); b.appendChild(pic);
         put(b, el('h1', '', tx(X.TITLE)), el('p', 'sub', tx(X.HELLO)));
         var c = button('cta', T('Chơi', 'Play'), function () { play(n); }); if (kept.plays) put(c, el('small', '', title(n))); b.appendChild(c);
         var ch = el('div', 'chaps'), who = { kg: ['mother', 'brother'], guard: ['wolf', 'goat'], lamp: ['rabbit', 'tortoise'] };
         KINDS.forEach(function (kind) { var q = button('chap', '', function () { levels(kind); }), f = el('span'); f.innerHTML = '<span class="star">★</span> ' + sum(kind) + '/' + P.LEVELS[kind].length * 3; ch.appendChild(put(q, show(who[kind]), el('b', '', tx(X.CHAPTERS[kind].name)), f)); }); b.appendChild(ch);
         var done = kept.day.n === today() && kept.day.best; put(b, put(el('div', 'two'), button('plain', tx(X.DAY) + (done ? ' ✓' : ''), function () { play({ type: 'day', n: today() }); }), button('plain', tx(X.FREE), function () { play({ type: 'free', n: Math.floor(Math.random() * P.FREE) }); }), button('plain', tx(X.CODE), enter), button('plain', tx(X.BOOK), book)));
+        if (kept.plays) b.appendChild(StartOver({ text: T('Xoá hết sao đã có và chơi lại từ vụ đầu tiên?', 'Erase every star and start again from the first case?'), cls: 'plain', go: function () { G9K.clearSave(); kept = blank(); told = {}; home(); } }));
         var w = pic.clientWidth, h = pic.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (!h) return; k.width = w * dpr; k.height = h * dpr; var g = k.getContext('2d'); g.scale(dpr, dpr); A.land(g, 'morning', w, h, { farTop: h * 0.3, farEdge: h * 0.42, nearEdge: h * 0.97 }, h / 200);
         var bw = Math.min(w * 0.76, h * 1.75), bh = bw * 0.375, x = (w - bw) / 2, y = h * 0.93 - bh, ch2 = bh * 1.02; function box(html, l, t, ww, hh) { var d = el('div'); d.innerHTML = html; d.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + ww + 'px;height:' + hh + 'px'; pic.appendChild(d); }
         box(A.boatBack(), x, y, bw, bh); ['chip', 'goat', 'capybara', 'panda'].forEach(function (a, i) { box(A.svg(a), x + bw * (0.13 + i * 0.185), y + bh * 0.52 - ch2, ch2 / 1.3625, ch2); }); box(A.boatFront(), x, y, bw, bh);
@@ -200,5 +209,10 @@
         var n = '123456789'.indexOf(e.key); if (n >= 0 && n < s.p.who.length) tap(n); else if ((e.key === ' ' || e.key === 'Enter') && !(document.activeElement && document.activeElement.tagName === 'BUTTON' && document.activeElement !== $('hull'))) { e.preventDefault(); if (!e.repeat) go(); } else if (e.key === 'z' || e.key === 'Backspace') undo(); else if (e.key === 'r') again(); else if (e.key === 'h') hint();
     });
     document.title = tx(X.TITLE); window.RiverNow = { state: function () { return s; }, busy: function () { return busy; }, play: play };
-    home(); G9K.ready();
+    G9K.load({ oldKey: KEY, convert: function (text) { return pack(tidy(JSON.parse(text)), null); } }).then(function (saved) {
+        if (saved && saved.version === SAVE) kept = tidy(saved.data);
+        var r = saved && saved.version === SAVE && saved.round, was = r && (KINDS.indexOf(r.type) >= 0 || r.type === 'free') && Number.isInteger(r.n) && r.n >= 0 ? P.replay(P.puzzle({ type: r.type, n: r.n }), r.trips, r.hints) : null;
+        if (was) play({ type: r.type, n: r.n }, 0, was); else home(); // straight back to the case, or to the pier
+        G9K.ready();
+    });
 })();

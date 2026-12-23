@@ -81,6 +81,7 @@
      * the score as written (a time such as "1:23"), text the line under it.
      * round.end() with no number ends the round without a score (a lost round
      * of a game where a lower time is better must not become a record).
+     * round.resume() goes straight on with a saved round (G9K.load): no cover, and start() is not called.
      */
     window.Round = function (game) {
         document.title = game.title;
@@ -124,6 +125,7 @@
             Chip(function () { return first === view; }, 'loading', cover);
         }
         return {
+            resume: function () { if (playing) return; view++; cover.hidden = true; playing = true; rounds++; G9K.roundStart(); },
             playing: function () { return playing; },
             end: function (score, opts) {
                 if (!playing) return;
@@ -142,6 +144,32 @@
                 }
             },
         };
+    };
+
+    /**
+     * "Chơi lại từ đầu" for a waiting or pause screen (docs/nghiep-vu/98-luu-tien-trinh-game.md): a small button that
+     * asks once, in its own place. StartOver({ text: T(what is lost), cls: the game's button class, go: function }).
+     * go() calls G9K.clearSave() and puts the game back to its beginning.
+     */
+    window.StartOver = function (o) {
+        var box = document.createElement('div');
+        box.className = 'startOver';
+        function button(cls, text, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.onclick = fn; box.appendChild(b); return b; }
+        function rest() { box.innerHTML = ''; box.classList.remove('asks'); return button('startOver-go', T('Chơi lại từ đầu', 'Start over'), ask); }
+        function ask() {
+            box.innerHTML = '';
+            box.classList.add('asks');
+            var p = document.createElement('p');
+            p.textContent = o.text;
+            p.setAttribute('role', 'alert');
+            box.appendChild(p);
+            button(o.cls || '', T('Xoá và chơi lại', 'Erase and start over'), function () { rest(); o.go(); }).setAttribute('data-yes', '');
+            // The safe answer has the focus.
+            button(o.cls || '', T('Giữ lại', 'Keep it'), function () { rest().focus({ preventScroll: true }); }).focus({ preventScroll: true });
+            if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+        }
+        rest();
+        return box;
     };
 
     /** Counts only while the tab is visible. tick(ms) gets the running total, every 100 ms. */

@@ -45,6 +45,8 @@ Tick every line. Each one names its G9K rule (full rules: https://game9k.com/en/
 - [ ] Vẽ theo `devicePixelRatio`, không mờ trên màn Retina. · Drawn at `devicePixelRatio`, sharp on Retina.
 - [ ] Link https, cho nhúng vào khung, màn đầu xong trong 5 giây qua 4G, không phải tên miền Game9K. **G9K-10**
       An https link that may be framed, first screen within 5 seconds on 4G, not a Game9K domain.
+- [ ] Game có màn hay ván dài: đóng rồi mở lại thì vào đúng chỗ cũ (`G9K.load()`, `G9K.save()`), có nút "Chơi lại từ đầu" kèm một bước hỏi, bản lưu dưới 32 KB và không có thông tin người chơi.
+      Levels or long rounds: closing and reopening lands in the same place, there is a "Start over" button that asks once, the save is under 32 KB and holds nothing about the player.
 - [ ] Không lỗi trong console trình duyệt khi chơi hết một lượt. **G9K-11** · No console errors over a full round.
 
 ## 5. Chữ · Text

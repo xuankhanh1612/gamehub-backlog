@@ -24,3 +24,8 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent
 .cover:not([hidden]) h1, .cover:not([hidden]) .score { animation: cover-in .45s cubic-bezier(.2, 1.4, .4, 1) both; }
 .cover:not([hidden]) .score { animation-delay: .08s; }
 @keyframes cover-in { from { transform: scale(.6) translateY(12px); opacity: 0; } }
+/* StartOver (shell.js): a quiet button, and its question in the same place. */
+.startOver { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.startOver-go { min-height: 44px; padding: 8px 12px; background: none; color: inherit; font-size: 14px; opacity: .8; text-decoration: underline; text-underline-offset: 3px; }
+.startOver p { flex: 1 0 100%; margin: 4px 0 0; color: inherit; font-size: 14.5px; line-height: 1.35; text-align: center; text-wrap: balance; }
+.startOver.asks button { flex: 1; width: auto; min-width: 128px; max-width: 220px; min-height: 44px; }

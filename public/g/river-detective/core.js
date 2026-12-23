@@ -67,6 +67,13 @@
     function undo(s) { if (s.aboard) { s.aboard = 0; return true; } var b = s.log.pop(); if (!b || s.done) return false; s.far = b[0]; s.side = b[1]; s.cost = b[2]; s.trips--; return true; }
     function restart(s) { s.far = s.side = s.aboard = s.cost = s.trips = 0; s.log = []; s.done = false; }
     function hint(s) { var a = solve(s.p, s.far, s.side); s.hints++; return a.path[0]; }
+    /** A saved puzzle, by making its trips again: null when they break the rules or are already the whole way. */
+    function replay(p, trips, hints) {
+        if (!p || !Array.isArray(trips) || trips.length > 500) return null; var s = create(p);
+        for (var i = 0; i < trips.length; i++) { for (var k = 0; k < p.who.length; k++) if (trips[i] >> k & 1 && !toggle(s, k)) return null; if (!Number.isInteger(trips[i]) || trips[i] !== s.aboard || row(s)) return null; }
+        s.hints = Math.max(0, Math.min(999, hints | 0)); return s.done ? null : s;
+    }
+    function tripsOf(s) { return s.log.map(function (b) { return b[3]; }); }
     /** 3 for the shortest way without help, 2 for close to it, 1 for getting everybody across. */
     function stars(s) { var over = s.cost - s.best; return over === 0 && !s.hints ? 3 : over <= (s.p.kind === 'lamp' ? Math.ceil(s.best * 0.2) : 2) ? 2 : 1; }
     /**
@@ -126,6 +133,6 @@
     var FREE = 1e6;
     function puzzle(ref) { if (LEVELS[ref.type]) return LEVELS[ref.type][ref.n] || null; if (ref.type === 'day') return ref.n < FREE ? make(ref.n) : null; return ref.type === 'free' && ref.n < FREE ? make(ref.n + FREE) : null; }
 
-    var api = { SEATS: SEATS, KG: KG, CLASH: CLASH, LEVELS: LEVELS, FREE: FREE, load: load, refuse: refuse, moves: moves, solve: solve, create: create, toggle: toggle, row: row, undo: undo, restart: restart, hint: hint, stars: stars, points: points, make: make, dayOf: dayOf, encode: encode, decode: decode, puzzle: puzzle, guard: guard, lamp: lamp, weigh: function (cap, list) { return kg(cap, many(list)); } };
+    var api = { SEATS: SEATS, KG: KG, CLASH: CLASH, LEVELS: LEVELS, FREE: FREE, load: load, refuse: refuse, moves: moves, solve: solve, create: create, toggle: toggle, row: row, undo: undo, restart: restart, hint: hint, replay: replay, tripsOf: tripsOf, stars: stars, points: points, make: make, dayOf: dayOf, encode: encode, decode: decode, puzzle: puzzle, guard: guard, lamp: lamp, weigh: function (cap, list) { return kg(cap, many(list)); } };
     if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RiverCore = api;
 })(this);

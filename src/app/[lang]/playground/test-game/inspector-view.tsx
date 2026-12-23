@@ -17,8 +17,10 @@ import { EXAMPLE_PATH } from './example';
 import { previewFrame } from '@/src/lib/studio/preview';
 import { SdkExample } from './sdk-example';
 import { SdkKit } from './sdk-kit';
+import { SavedProgress } from './saved-progress';
 import { StudyNotes } from './study-notes';
 import { useStudyNotesCopy } from './copy';
+import { checkSave, isEmpty, type GameSave } from '@/src/lib/save/standard';
 
 /**
  * Viewports of real devices in CSS pixels (19/12/2026: 360x640 was a 9:16 phone of 2014 and made
@@ -59,6 +61,8 @@ export function InspectorView({ site, example }: { site: string; example: string
     const frameRef = useRef<HTMLIFrameElement>(null);
     const boxRef = useRef<HTMLDivElement>(null);
     const openedAt = useRef(0);
+    /** What the game being tested has saved, for as long as this page is open: ↻ gives it back, as the shelf does. */
+    const kept = useRef<{ url: string; save: GameSave | null } | null>(null);
     // Room for the frame: the box's inner width, and the window's height less the header and buttons.
     const [room, setRoom] = useState<{ w: number; h: number } | null>(null);
 
@@ -82,6 +86,18 @@ export function InspectorView({ site, example }: { site: string; example: string
             if (e.source !== frameRef.current?.contentWindow) return;
             const at = Math.round(performance.now() - openedAt.current);
             const event = readFrameEvent(e.data, at);
+            if (event?.type === 'load' || event?.type === 'save' || event?.type === 'clear') {
+                if (kept.current?.url !== game.url) kept.current = null;
+                // The frame has no origin of its own here; the answer goes to our frame's window and holds only what it sent.
+                const answer = (m: object) => (e.source as Window).postMessage(m, '*');
+                if (event.type === 'load') answer({ type: 'g9k:restore', state: kept.current?.save ?? null, known: kept.current !== null });
+                else if (event.type === 'clear') kept.current = { url: game.url, save: null };
+                else {
+                    const { save } = checkSave((e.data as { state?: unknown }).state);
+                    if (save) kept.current = { url: game.url, save: isEmpty(save) ? null : save };
+                    answer({ type: 'g9k:saved', ok: save !== null, error: event.problem });
+                }
+            }
             if (event) setEvents((list) => [...list, event].slice(-50));
             else setRaw((list) => [...list, { at, origin: e.origin, text: describe(e.data) }].slice(-30));
         };
@@ -217,7 +233,7 @@ export function InspectorView({ site, example }: { site: string; example: string
                             <ol className="mt-2 max-h-48 space-y-1 overflow-y-auto font-mono text-xs text-color_text">
                                 {events.map((e, i) => (
                                     <li key={i}>
-                                        {(e.at / 1000).toFixed(1)}s · {e.type === 'round_start' ? c.logStart : e.type === 'round_end' ? c.logEnd : e.type === 'ready' ? c.logReady : e.type === 'learn' ? notes.log.replace('{id}', e.note ?? '') : `${c.logError} ${e.kind ?? ''}`}
+                                        {(e.at / 1000).toFixed(1)}s · {e.type === 'round_start' ? c.logStart : e.type === 'round_end' ? c.logEnd : e.type === 'ready' ? c.logReady : e.type === 'learn' ? notes.log.replace('{id}', e.note ?? '') : e.type === 'load' ? notes.save.logLoad : e.type === 'clear' ? notes.save.logClear : e.type === 'save' ? (e.problem ? notes.save.err[e.problem].replace('{max}', '32') : notes.save.logSave.replace('{n}', ((e.bytes ?? 0) / 1024).toFixed(1))) : `${c.logError} ${e.kind ?? ''}`}
                                         {e.score !== undefined ? ` · ${put(c.logScore, e.score)}` : ''}
                                     </li>
                                 ))}
@@ -259,6 +275,7 @@ export function InspectorView({ site, example }: { site: string; example: string
             </div>
             <SdkKit portal={portal} site={site} />
             <StudyNotes />
+            <SavedProgress events={game ? events : null} onReopen={() => game && start(game.url)} />
             <SdkExample source={example} site={site} onRun={runExample} />
         </PlaygroundShell>
     );

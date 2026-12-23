@@ -20,6 +20,18 @@
     var BEST_KEY = 'starter-kit-best';
     var MUTE_KEY = 'starter-kit-muted';
 
+    // G9K: tiến trình lưu theo người chơi, mở lại hay sang máy khác vẫn còn. Hỏi một lần khi game mở; "oldKey" chuyển số cũ trong localStorage sang, một lần.
+    // Game nhiều màn thì thêm level và data; ván dài thì thêm round để vào lại đúng chỗ. Đừng lưu tên hay email.
+    // G9K: progress kept for the player, on this device and the next. Ask once when the game opens; "oldKey" brings the old localStorage number along, once.
+    // With levels, add level and data; with long rounds, add round to come back to the same spot. Never save a name or an e-mail.
+    var best = 0;
+    function saveOf(n) { return { version: 1, score: n, progress: n, data: { best: n } }; }
+    if (SDK.load) {
+        SDK.load({ oldKey: BEST_KEY, convert: function (text) { return saveOf(Math.max(0, Math.round(Number(text)) || 0)); } }).then(function (save) {
+            if (save && save.version === 1 && save.data) best = Math.max(best, Number(save.data.best) || 0);
+        });
+    }
+
     // ─── Chữ trên màn hình / On-screen text ──────────────────────────────────
     var TEXT = {
         vi: { title: 'Hứng Quả', how: 'Kéo giỏ để hứng quả rơi. Tránh hòn đá. Bạn có 60 giây.', play: 'Chơi', over: 'Hết giờ!', again: 'Chơi lại', best: 'Kỷ lục: {n}', newBest: 'Kỷ lục mới!', sound: 'Âm thanh' },
@@ -135,10 +147,12 @@
         var final = Math.max(0, Math.round(score)); // điểm là số nguyên / the score is a whole number
         // G9K: hết lượt, kèm điểm là số. Gọi đúng một lần mỗi lượt. / The round is over, with a numeric score. Once per round.
         SDK.roundEnd(final);
-        var best = 0;
-        try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch (e) { /* storage blocked */ }
         var isBest = final > best;
-        if (isBest) { try { localStorage.setItem(BEST_KEY, String(final)); } catch (e) { /* storage blocked */ } }
+        if (isBest) {
+            best = final;
+            // G9K: lưu khi có gì mới, không phải mỗi khung hình. / Save when something changed, never every frame.
+            if (SDK.save) SDK.save(saveOf(best));
+        }
         $('final').textContent = String(final);
         $('best').textContent = isBest && final > 0 ? T.newBest : T.best.replace('{n}', String(Math.max(best, final)));
         $('end').classList.remove('hidden');

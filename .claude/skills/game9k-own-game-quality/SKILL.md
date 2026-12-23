@@ -56,6 +56,7 @@ Thước đo: đặt ảnh chụp game cạnh **game top cùng thể loại trê
 ## Cổng 4 - Kỹ thuật
 
 - Báo lượt chơi qua `public/g/g9k.js`: `round_start` khi bắt đầu, `round_end` với **điểm là số** khi hết lượt, đúng một lần mỗi lượt; khai đúng chiều điểm (cao hơn tốt hơn, hay ít thời gian hơn tốt hơn) để kỷ lục và Thách bạn đúng.
+- **Lưu tiến trình** (chủ dự án 23/12/2026, `docs/nghiep-vu/98-luu-tien-trinh-game.md`): game có màn, có sổ hay ván dài dùng `G9K.load()` / `G9K.save()`, không tự lưu tiến trình bằng localStorage. Mở lại vào đúng chỗ cũ, có nút `StartOver`, và tính lại điểm từ bản lưu thay vì tin số đã lưu.
 - 60 khung hình/giây trên điện thoại tầm trung; tải đầu nhỏ (mục tiêu < 1 MB cho game 2D, theo skill `game9k-fast-load`); tạm dừng khi chuyển tab.
 - **Chip gợi ý khi kẹt và sổ học tập** (chủ dự án 23/12/2026, `docs/nghiep-vu/97-chip-goi-y-va-so-tay-hoc-tap.md`): sai lặp lại thì Chip gợi mở một câu qua `public/g/chip-coach.js`; mục kiến thức gửi bằng `G9K.learn(id)`, chữ theo chuẩn `g9k-notes.json`.
 - Có test trong `tests/player/` (gọi SDK, không mạng ngoài, có giấy phép) và chơi thử bằng Playwright ở hai cỡ màn hình.

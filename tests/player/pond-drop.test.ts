@@ -59,7 +59,8 @@ test('the SDK loads first and everything with its fonts is far under 1 MB', () =
     assert.equal(fonts.length, 6);
     const all = ['index.html', 'game.css', '../shell.css', '../news-page.css', ...scripts, ...fonts].map((f) => DIR + f);
     const raw = all.reduce((n, f) => n + statSync(f).size, 0), gz = all.reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0);
-    assert.ok(raw < 370_000, `${raw} bytes`);
+    // Limits raised by about 10 KB (3 KB gzip) on 23/12/2026: G9K.load/save in g9k.js and StartOver in shell.js (doc 98), shared by every game.
+    assert.ok(raw < 380_000, `${raw} bytes`);
     assert.ok(gz < 160_000, `${gz} bytes gzip`);
 });
 

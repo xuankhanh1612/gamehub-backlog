@@ -30,6 +30,7 @@ import {
 } from '@/src/lib/player/playSession';
 import { NOTE_LIMITS } from '@/src/lib/learn/standard';
 import type { RoundResult } from './result-card';
+import { useGameSave, type GameSaveUi } from './use-game-save';
 
 const SAVE_PROMPT_META = 'savePrompt';
 const REVIEW_PROMPT_META = 'reviewPrompted';
@@ -63,6 +64,8 @@ export interface PlaySession {
     /** D3: current continuous stretch (ms) and a way to restart it. */
     continuousMs: () => number;
     resetContinuous: () => void;
+    /** Saved progress (doc 98): the question when two devices differ, and why this visit starts a new round. */
+    saves: GameSaveUi;
     /** D3: stop (true) or resume counting, e.g. behind the break screen. */
     halt: (on: boolean) => void;
 }
@@ -123,6 +126,9 @@ export function usePlaySession(gameSlug: string, gameUrl: string, frameRef: RefO
     useEffect(() => {
         keeper.current = player;
     }, [player]);
+
+    const saves = useGameSave(gameSlug, gameUrl, frameRef, opaqueFrame);
+    const { onSaveMessage } = saves;
 
     const track = useCallback<PlaySession['track']>(
         (name, props) => {
@@ -306,6 +312,7 @@ export function usePlaySession(gameSlug: string, gameUrl: string, frameRef: RefO
                 void import('@/src/lib/learn/device').then((m) => m.keepNote(p, gameSlug, msg.id)).catch(() => learnt.current.delete(key));
                 return;
             }
+            if (msg.type === 'load' || msg.type === 'save' || msg.type === 'clear') return onSaveMessage(msg);
             if (msg.type === 'loading') {
                 if (!readySent.current) setLoadingPct(msg.pct);
                 return;
@@ -340,7 +347,7 @@ export function usePlaySession(gameSlug: string, gameUrl: string, frameRef: RefO
         };
         window.addEventListener('message', onMessage);
         return () => window.removeEventListener('message', onMessage);
-    }, [gameUrl, gameSlug, frameRef, record, finishRound, opaqueFrame]);
+    }, [gameUrl, gameSlug, frameRef, record, finishRound, opaqueFrame, onSaveMessage]);
 
     const frameStarted = useCallback(() => {
         frameAt.current = Date.now();
@@ -415,6 +422,7 @@ export function usePlaySession(gameSlug: string, gameUrl: string, frameRef: RefO
         playedMs,
         continuousMs,
         resetContinuous,
+        saves,
         halt,
     };
 }

@@ -28,7 +28,7 @@ const L = require('../../' + DIR + 'core.js') as {
     finished(t: Table, i: number): { id: string | null; atoms: number[] } | null; take(t: Table, l: number[]): number[]; phOf(a: number, b: number): number; neutral(s: State, a: number, b: number): boolean; rankMetals(s: State, o: string[]): boolean;
     reaction(id: string): { l: Term[]; r: Term[]; needs?: string }; fresh(): State; flow(s: State): { ratio: Counts; supply: Counts; want: Counts }; shortOf(s: State, id: string): string; sourceOf(f: string): string; uses(id: string): Term[]; income(s: State): number; opened(s: State, id: string): boolean; needs(s: State, id: string): string;
     solve(s: State, id: string, c: number[]): number; build(s: State, id: string): { first: boolean }; cost(s: State, id: string, k: number): number; maxBuy(s: State, id: string): number; buy(s: State, id: string, k: number): boolean; buyBoost(s: State, id: string): boolean; tap(s: State): number; step(s: State, t: number): void;
-    away(s: State, t: number): { seconds: number; amount: number; capped: boolean }; task(s: State): { id: string; done: number; of: number } | null; finishTask(s: State): unknown; pagesFor(s: State): number; canClose(s: State): boolean; close(s: State): { score: number } | null; homeOpen(s: State, id: string): boolean; start(s: State, id: string): void; load(t: string): State | null; save(s: State, now: number): string; short(n: number, vi: boolean): string; span(a: number, b: number, vi: boolean): [string, string];
+    away(s: State, t: number): { seconds: number; amount: number; capped: boolean }; task(s: State): { id: string; done: number; of: number } | null; finishTask(s: State): unknown; pagesFor(s: State): number; canClose(s: State): boolean; close(s: State): { score: number } | null; homeOpen(s: State, id: string): boolean; start(s: State, id: string): void; load(t: string): State | null; pack(s: State, now: number, tips?: string[], over?: boolean): object; unpack(save: unknown): State | null; short(n: number, vi: boolean): string; span(a: number, b: number, vi: boolean): [string, string];
 };
 const X = require('../../' + DIR + 'text.js') as { MOLECULES: Record<string, { name: Pair; fact: Pair }>; REACTIONS: Record<string, { name: Pair; see: Pair; fact: Pair; boost: Pair; why: Pair; safe?: boolean }>; ADULT: Pair; RISK: Record<string, Pair>; IONS: Pair; FORMULA_NAMES: Record<string, Pair>; LIQUIDS: Record<string, Pair>; HOMES: Record<string, unknown>; TASKS: Record<string, Pair>; HOME_TASKS: Record<string, Pair>; HOW: Record<string, Pair>; FACTS: Pair[]; MODEL: Pair };
 const answer = (id: string) => [...L.reaction(id).l, ...L.reaction(id).r].map((t) => t[1]);
@@ -76,7 +76,7 @@ test('one round per session: it starts with the first thing done and ends with o
     const js = read(DIR + 'game.js');
     assert.equal(js.match(/G9K\.roundStart\(\)/g)?.length, 1);
     assert.equal(js.match(/G9K\.roundEnd\(/g)?.length, 1);
-    assert.match(js, /inRound = false; G9K\.roundEnd\(out\.score\);/);
+    assert.match(js, /inRound = false; over = true; G9K\.roundEnd\(out\.score\);/);
     assert.match(js, /G9K\.ready\(\)/);
     assert.match(js, /if \(document\.hidden\) \{ last = 0; return; \}/, 'stops with the tab');
 });
@@ -201,7 +201,7 @@ test('away: half speed, at most eight hours, a clock set back gives nothing, not
 
 test('saving: a round trip keeps everything, a broken or edited save never breaks the game or the stars', () => {
     const s = L.fresh(); L.build(s, 'H2O'); L.finishTask(s); L.solve(s, 'fes', [1, 1, 1]); s.samples = 99; L.buy(s, 'fes', 2);
-    const back = L.load(L.save(s, 123))!; assert.deepEqual(back, s);
+    const back = L.unpack(JSON.parse(JSON.stringify(L.pack(s, 123))))!; assert.deepEqual(back, s);
     for (const bad of ['', '{', 'null', '{"v":9}', '[]']) assert.equal(L.load(bad), null);
     const odd = L.load(JSON.stringify({ v: 1, stars: 999, best: 999, task: 1, samples: 'x', n: { fes: 5, zinc: -3 }, home: 'garden' }))!;
     assert.deepEqual([odd.stars, odd.best, odd.samples, odd.n.fes, odd.home], [1, 30, 0, 0, 'class']);

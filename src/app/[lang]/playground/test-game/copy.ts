@@ -1,4 +1,4 @@
-/** Wording of the study-note section on /playground/test-game (docs/nghiep-vu/97-chip-goi-y-va-so-tay-hoc-tap.md). Vietnamese and English are here; the other ten languages are in copy-locales/, loaded when chosen. */
+/** Wording of the study-note and saved-progress sections on /playground/test-game (docs/nghiep-vu/97-chip-goi-y-va-so-tay-hoc-tap.md). Vietnamese and English are here; the other ten languages are in copy-locales/, loaded when chosen. */
 import { useLanguage } from '@/src/context/languageContext';
 import { usePageCopy, type CopyLoaders } from '@/src/lib/i18n/use-page-copy';
 
@@ -28,6 +28,36 @@ const vi = {
         field: 'Chuẩn không có trường này.',
         illness: 'Sổ tay chung không nêu tên bệnh nặng này. Hãy viết theo cách khác, ví dụ "khối tế bào lạ".',
     },
+    save: {
+        title: 'Lưu tiến trình để người chơi quay lại đúng chỗ',
+        lead: 'Dành cho game nhiều màn hoặc có ván dài; không bắt buộc. Game9K giữ bản lưu theo người chơi. Khi đã đăng nhập, họ mở ở máy khác cũng vào đúng chỗ cũ.',
+        load: 'Gọi một lần khi game mở, trước màn đầu tiên. Có bản lưu thì vào thẳng chỗ đó.',
+        call: 'Gọi khi xong màn, sau một nước đi, hoặc khi tạm dừng. Đừng gọi mỗi khung hình.',
+        rules: 'Tối đa {max} KB, chỉ JSON thường. Không lưu tên, email hay bất cứ điều gì về người chơi. Ván Thách bạn và thử thách ngày luôn bắt đầu mới: G9K.load() trả về bản lưu không có "round".',
+        fair: 'Bản lưu chỉ để chơi tiếp. Kỷ lục và bảng xếp hạng chỉ tính từ G9K.roundEnd(). Hãy tính lại điểm từ "data" hoặc "round", đừng tin con số đã lưu.',
+        paste: 'Dán một bản lưu (JSON) để kiểm tra. Chữ này không được gửi đi đâu.',
+        check: 'Kiểm tra bản lưu',
+        ok: 'Đúng chuẩn, {n} KB.',
+        live: 'Thử với game đang mở',
+        liveNone: 'Mở game ở đầu trang để thử lưu và mở lại.',
+        didLoad: 'Game đã gọi G9K.load()',
+        didSave: 'Game đã lưu {n} lần, đúng chuẩn',
+        notYet: 'chưa',
+        reopen: 'Mở lại game để thử vào đúng chỗ cũ',
+        logLoad: 'Hỏi bản lưu',
+        logSave: 'Đã lưu, {n} KB',
+        logClear: 'Xoá bản lưu',
+        err: {
+            json: 'Bản lưu không phải JSON hợp lệ.',
+            field: 'Có trường lạ. Hãy đặt dữ liệu riêng của game trong "data" hoặc "round".',
+            version: '"version" phải là số nguyên từ 1 đến 9999.',
+            number: '"level", "score", "progress" phải là số nguyên, không âm.',
+            done: '"done" chỉ nhận true hoặc false.',
+            size: 'Bản lưu vượt quá {max} KB.',
+            text: 'Có ký tự không lưu được. Hãy bỏ ký tự điều khiển và biểu tượng bị cắt đôi.',
+            personal: 'Có vẻ chứa địa chỉ email. Không được lưu thông tin người chơi.',
+        },
+    },
 };
 
 const en: typeof vi = {
@@ -55,6 +85,36 @@ const en: typeof vi = {
         plain: 'Plain words only: no links and no HTML tags.',
         field: 'The standard has no such field.',
         illness: 'The shared notebook does not name this serious illness. Say it another way, for example "unusual cells".',
+    },
+    save: {
+        title: 'Save progress so players come back to the same place',
+        lead: 'For games with levels or long rounds; optional. Game9K keeps the save for each player. Once signed in, they find the same place on another device too.',
+        load: 'Call it once when the game opens, before the first screen. If there is a save, go straight there.',
+        call: 'Call it at the end of a level, after a move, or on pause. Never on every frame.',
+        rules: 'At most {max} KB, plain JSON only. Never save a name, an e-mail or anything else about the player. A friend’s challenge and today’s challenge always start new: G9K.load() then answers without "round".',
+        fair: 'A save is only for playing on. Records and leaderboards count G9K.roundEnd() alone. Work the score out again from "data" or "round" instead of trusting a saved number.',
+        paste: 'Paste a save (JSON) to check it. The text is not sent anywhere.',
+        check: 'Check the save',
+        ok: 'The save meets the standard: {n} KB.',
+        live: 'Try it with the open game',
+        liveNone: 'Open a game at the top of the page to try saving and reopening.',
+        didLoad: 'The game called G9K.load()',
+        didSave: 'The game saved {n} times, to the standard',
+        notYet: 'not yet',
+        reopen: 'Reopen the game to try coming back',
+        logLoad: 'Asked for the save',
+        logSave: 'Saved, {n} KB',
+        logClear: 'Save cleared',
+        err: {
+            json: 'The save is not valid JSON.',
+            field: 'There is an unknown field. Put your own values inside "data" or "round".',
+            version: '"version" must be a whole number from 1 to 9999.',
+            number: '"level", "score" and "progress" must be whole numbers, 0 or more.',
+            done: '"done" is true or false.',
+            size: 'The save is larger than {max} KB.',
+            text: 'It holds a character that cannot be stored. Remove control characters and emoji cut in half.',
+            personal: 'It seems to hold an e-mail address. Nothing about the player may be saved.',
+        },
     },
 };
 

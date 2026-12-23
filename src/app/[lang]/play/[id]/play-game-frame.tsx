@@ -76,6 +76,9 @@ const KidBlocked = dynamic(() => import('@/src/components/play/kid-blocked'), {
     loading: () => <div className="min-h-[420px] w-full rounded-xl bg-color_sec lg:min-h-[480px]" aria-hidden />,
 });
 const ShareSheet = dynamic(() => import('@/src/components/share/share-sheet').then((m) => m.ShareSheet), { ssr: false });
+// Saved progress (doc 98): only when two devices hold different progress, or a new round is played while an unfinished one is kept.
+const SaveChoice = dynamic(() => import('@/src/components/saves/save-panel').then((m) => m.SaveChoice), { ssr: false });
+const FreshRoundNote = dynamic(() => import('@/src/components/saves/save-panel').then((m) => m.FreshRoundNote), { ssr: false });
 // Khoảnh khắc Game9K (doc 48): only after "Gửi khoảnh khắc" is pressed.
 const MomentSheet = dynamic(() => import('@/src/components/moments/moment-sheet'), { ssr: false });
 
@@ -699,6 +702,8 @@ export default function PlayGameFrame({ game, suggestions, more = [], credit, ag
                             )}
                         </div>
 
+                        {session.saves.fresh ? <FreshRoundNote why={session.saves.fresh} /> : null}
+
                         {/* Title bar under the game, as on CrazyGames: ONE row whatever the screen or the
                             name, so the game keeps the space above it. The title takes what is left
                             and truncates (smaller font for longer names, full name on hover); every
@@ -912,6 +917,8 @@ export default function PlayGameFrame({ game, suggestions, more = [], credit, ag
             {/* Armed only by ?plan=…&stage=… from a Game Plan link (S6);
                 a direct /play/… visit renders nothing. */}
             <PlanStageBar />
+
+            {session.saves.question ? overStage(<SaveChoice {...session.saves.question} />) : null}
 
             {session.result ? overStage(
                 <ResultCard

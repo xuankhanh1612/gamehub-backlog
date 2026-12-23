@@ -35,6 +35,7 @@ Mở thẳng `index.html` bằng cách bấm đúp cũng chơi được, nhưng 
 - Sửa `game.js`: phần vẽ, cách ghi điểm, độ dài lượt. Đổi tên trong `index.html`.
 - **Giữ bốn lệnh gọi SDK**: `G9K.loading(pct)` khi đang tải, `G9K.ready()` khi màn đầu chơi được, `G9K.roundStart()` khi bắt đầu lượt, `G9K.roundEnd(diem)` khi hết lượt. Mỗi lượt đúng một lần bắt đầu và một lần kết thúc; điểm là số nguyên.
 - Game có dạy điều gì thì viết vào `g9k-notes.json` (tiếng Việt và tiếng Anh, có nguồn) rồi gọi `G9K.learn('ma-muc')` lúc người chơi vừa gặp. Kiểm tra tệp ở [game9k.com/playground/test-game#study-notes](https://game9k.com/playground/test-game#study-notes). Chữ hiện cho người chơi sau khi Game9K duyệt. Game không dạy gì thì xoá tệp này và dòng gọi đó.
+- Game có màn hay ván dài thì lưu tiến trình: `G9K.load()` khi mở game, `G9K.save({ version: 1, level, score, progress, data, round })` khi xong màn hay sau một nước đi, `G9K.clearSave()` cho nút "Chơi lại từ đầu". Game9K giữ bản lưu theo người chơi, đăng nhập là mở được trên máy khác. Game mẫu dùng nó để nhớ kỷ lục. Thử ở `host.html`: chơi một lượt rồi bấm "Tải lại game". Quy ước và bộ kiểm tra: [game9k.com/playground/test-game#saved-progress](https://game9k.com/playground/test-game#saved-progress).
 - Mọi hình, tiếng, phông chữ đặt trong thư mục game. Không gọi CDN, không quảng cáo, không công cụ theo dõi.
 - Làm theo `CHECKLIST.md`.
 
@@ -75,6 +76,7 @@ Double-clicking `index.html` also plays the game, without the SDK events.
 - Edit `game.js`: drawing, scoring, round length. Rename it in `index.html`.
 - **Keep the four SDK calls**: `G9K.loading(pct)` while loading, `G9K.ready()` when the first screen is playable, `G9K.roundStart()` when a round starts, `G9K.roundEnd(score)` when it ends. Exactly one start and one end per round; the score is a whole number.
 - If your game teaches something, write it in `g9k-notes.json` (Vietnamese and English, with a source) and call `G9K.learn('note-id')` when the player has just met it. Check the file at [game9k.com/en/playground/test-game#study-notes](https://game9k.com/en/playground/test-game#study-notes). Players see the words once Game9K has approved them. If your game teaches nothing, delete the file and that call.
+- Levels or long rounds? Save progress: `G9K.load()` when the game opens, `G9K.save({ version: 1, level, score, progress, data, round })` at the end of a level or after a move, `G9K.clearSave()` for a "Start over" button. Game9K keeps the save for the player, and on every device once they sign in. The sample uses it to remember the best score. Try it in `host.html`: play a round, then press "Reload". Format and checker: [game9k.com/en/playground/test-game#saved-progress](https://game9k.com/en/playground/test-game#saved-progress).
 - Keep every picture, sound and font in the game folder. No CDN, no ads, no tracking.
 - Follow `CHECKLIST.md`.
 

@@ -57,6 +57,8 @@
             var frame = document.getElementById('game');
             var log = document.getElementById('log');
             var seen, playing, orderOk;
+            // Bản lưu của G9K.save(), giữ khi bấm "Tải lại game" / What G9K.save() sent, kept while you press "Reload".
+            var saved = null, known = false;
             function mark(name, ok) {
                 var li = document.querySelector('[data-check="' + name + '"]');
                 li.classList.toggle('ok', ok === true);
@@ -103,6 +105,16 @@
                     return write('round_end  score=' + (m.score === undefined ? '—' : m.score), !numeric);
                 }
                 if (type === 'error') { seen.errors++; mark('errors', false); return write('error  ' + m.kind, true); }
+                if (type === 'load') {
+                    frame.contentWindow.postMessage({ type: 'g9k:restore', state: saved, known: known }, '*');
+                    return write('load → ' + (saved ? 'version ' + saved.version + (saved.level ? ', level ' + saved.level : '') : 'null'));
+                }
+                if (type === 'save') {
+                    saved = m.state; known = true;
+                    frame.contentWindow.postMessage({ type: 'g9k:saved', ok: true }, '*');
+                    return write('save  ' + JSON.stringify(saved).length + ' ký tự · characters');
+                }
+                if (type === 'clear') { saved = null; known = true; return write('clear'); }
                 if (type === 'learn') return write('learn  ' + m.id);
                 write(type);
             });

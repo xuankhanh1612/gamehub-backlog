@@ -3,15 +3,19 @@
  * address, the load time and the Game9K SDK messages (public/g/g9k.js).
  */
 import { NOTE_ID_RE } from '@/src/lib/learn/standard';
+import { checkSave, type SaveProblem } from '@/src/lib/save/standard';
 
 export interface FrameEvent {
-    /** ready / error: SDK 3 (G9K.ready() and an uncaught error's class name). learn: G9K.learn(id), a study note. */
-    type: 'round_start' | 'round_end' | 'ready' | 'error' | 'learn';
+    /** ready / error: SDK 3 (G9K.ready() and an uncaught error's class name). learn: G9K.learn(id), a study note. load / save / clear: saved progress. */
+    type: 'round_start' | 'round_end' | 'ready' | 'error' | 'learn' | 'load' | 'save' | 'clear';
     /** Milliseconds since the frame was opened. */
     at: number;
     score?: number;
     kind?: string;
     note?: string;
+    /** save: its size, and what is wrong with it. */
+    bytes?: number;
+    problem?: SaveProblem;
 }
 export type CheckId = 'https' | 'load' | 'start' | 'end' | 'order' | 'ready' | 'errors';
 export type CheckState = 'pass' | 'fail' | 'wait';
@@ -46,6 +50,12 @@ export function readFrameEvent(data: unknown, at: number): FrameEvent | null {
     if (type === 'g9k:learn') {
         const { id } = data as { id?: unknown };
         return typeof id === 'string' && NOTE_ID_RE.test(id) ? { type: 'learn', at, note: id } : null;
+    }
+    if (type === 'g9k:load') return { type: 'load', at };
+    if (type === 'g9k:clear') return { type: 'clear', at };
+    if (type === 'g9k:save') {
+        const r = checkSave((data as { state?: unknown }).state);
+        return { type: 'save', at, bytes: r.bytes, ...(r.error ? { problem: r.error } : {}) };
     }
     return null;
 }

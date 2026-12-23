@@ -22,6 +22,7 @@ import { gameNotes } from '@/src/lib/learn/catalog';
 import { byGame, formulaParts, mergeBooks, type NoteBook } from '@/src/lib/learn/notes';
 import type { NoteText, Words } from '@/src/lib/learn/standard';
 import { fetchArcadeGames } from '@/src/lib/arcadeClient';
+import { UnfinishedGames } from '@/src/components/saves/unfinished-games';
 import { useNotebookCopy } from './copy';
 import type { ActiveIdentity } from '@/src/lib/player/types';
 
@@ -107,6 +108,8 @@ export function MyNotebookView() {
                     {c.offline}
                 </p>
             ) : null}
+
+            {identity ? <UnfinishedGames identity={identity} /> : null}
 
             {chapters === null ? (
                 <div aria-hidden className="mt-6 h-40 rounded-2xl border border-border_detail bg-color_sec motion-safe:animate-pulse" />

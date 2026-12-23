@@ -317,7 +317,23 @@
         if (home(raw.home) && homeOpen(s, raw.home)) s.home = raw.home;
         return s;
     }
-    function save(s, now) { s.at = now; return JSON.stringify(s); }
+    /**
+     * The save of docs/nghiep-vu/98: `data` is what every session keeps, `round` the session on the bench.
+     * Without a round (`over`, or a challenge) the next opening starts a new session with the same notebook.
+     */
+    var SAVE = 1, LASTING = ['pages', 'sessions', 'best', 'bestBy', 'book', 'known', 'home'];
+    function pack(s, now, tips, over) {
+        s.at = now; var data = { tips: tips || [] }, round = {};
+        Object.keys(s).forEach(function (k) { (LASTING.indexOf(k) >= 0 ? data : round)[k] = s[k]; }); delete round.stars; // always worked out from the tasks
+        return { version: SAVE, level: s.sessions + 1, score: over ? 0 : s.stars, progress: s.sessions * 100 + (over ? 0 : s.stars), data: data, round: over ? null : round };
+    }
+    function unpack(save) {
+        if (!save || save.version !== SAVE || !save.data) return null; var raw = { v: 1 };
+        [save.data, save.round || {}].forEach(function (part) { Object.keys(part).forEach(function (k) { if (k !== 'v') raw[k] = part[k]; }); });
+        return load(JSON.stringify(raw));
+    }
+    /** Back to the first day, in the same object. */
+    function wipe(s) { var f = fresh(); Object.keys(f).forEach(function (k) { s[k] = f[k]; }); }
 
     var api = {
         MASS: MASS, HANDS: HANDS, TRAY: TRAY, MOLECULES: MOLECULES, REACTIONS: REACTIONS, IDS: IDS, FED: FED, FLOW: FLOW, HOMES: HOMES, MILES: MILES, BOOST_AT: BOOST_AT, BOOST_MULT: BOOST_MULT, HOME_BOOST: HOME_BOOST,
@@ -325,7 +341,7 @@
         count: count, mass: mass, weigh: weigh, table: table, freeHands: freeHands, addAtom: addAtom, join: join, group: group, finished: finished, spare: spare, nearly: nearly, take: take, phOf: phOf, neutral: neutral, rankMetals: rankMetals,
         reaction: function (id) { return BY[id]; }, molecule: function (id) { return MOL[id]; }, home: home, fresh: fresh, made: made, booked: booked, atomOpen: atomOpen, flow: flow, shortOf: shortOf, sourceOf: sourceOf, uses: uses, allFed: allFed,
         nextMile: nextMile, income: income, rate: rate, opened: opened, needs: needs, solve: solve, build: build, cost: cost, maxBuy: maxBuy, buy: buy, boostCost: boostCost, boostOpen: boostOpen, buyBoost: buyBoost, tapValue: tapValue, tap: tap,
-        step: step, away: away, task: task, finishTask: finishTask, pagesFor: pagesFor, solvedCount: solvedCount, canClose: canClose, close: close, homeOpen: homeOpen, start: start, load: load, save: save, parts: parts, short: short, span: span,
+        step: step, away: away, task: task, finishTask: finishTask, pagesFor: pagesFor, solvedCount: solvedCount, canClose: canClose, close: close, homeOpen: homeOpen, start: start, load: load, pack: pack, unpack: unpack, wipe: wipe, parts: parts, short: short, span: span,
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.LabCore = api;
