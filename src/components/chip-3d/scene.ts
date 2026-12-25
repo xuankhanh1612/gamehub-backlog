@@ -55,7 +55,8 @@ export function createChipScene(canvas: HTMLCanvasElement, layout: Layout, items
         groups.set(item.id, g);
         g.traverse((o) => {
             if (!(o instanceof THREE.Mesh)) return;
-            if (item.locked) o.material = ghost;
+            // The Garage always shows the whole ship, so every paint can be seen on it.
+            if (item.locked && layout !== 'garage') o.material = ghost;
             o.userData.item = item.id;
             picks.push(o);
         });
@@ -236,9 +237,21 @@ export function createChipScene(canvas: HTMLCanvasElement, layout: Layout, items
         add(scene, new THREE.IcosahedronGeometry(1.2, 0), mat(0x2563eb, { emissive: 0x1b3fb0, flatShading: true }), 0, 0, 0);
     }
 
+    // Garage: one vehicle on the floor at a time, and the ship can be put together again from nothing.
+    const isVehicle = (id: string) => id === '9kcar' || id === '9kplow';
+    const parts = items.filter((i) => !isVehicle(i.id)).map((i) => groups.get(i.id)!);
+    let vehicle: string | null = null;
+    let building: number | null = null;
+    const showVehicle = (id: string | null) => {
+        if (layout !== 'garage') return;
+        vehicle = id;
+        for (const item of items) groups.get(item.id)!.visible = id ? item.id === id : !isVehicle(item.id);
+    };
+    showVehicle(null);
+
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.45, 0.88));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.45, 0.95));
     composer.addPass(new OutputPass());
 
     const view = { family: { y: 0.1, r: 16, w: 16.5, phi: 1.55 }, garage: { y: 0.6, r: 13.5, w: 10, phi: 1.28 }, station: { y: -1.4, r: 17, w: 19, phi: 1.02 }, sticker: { y: 0.6, r: 13.5, w: 10, phi: 1.28 } }[layout];
@@ -295,7 +308,7 @@ export function createChipScene(canvas: HTMLCanvasElement, layout: Layout, items
         const r = canvas.getBoundingClientRect();
         const ray = new THREE.Raycaster();
         ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
-        const hit = ray.intersectObjects(picks)[0];
+        const hit = ray.intersectObjects(picks).find((h) => groups.get(h.object.userData.item as string)?.visible);
         onPick(hit ? (hit.object.userData.item as string) : null);
     };
     // Only a trackpad pinch (or Ctrl + wheel) zooms, so the page still scrolls over the view.
@@ -340,12 +353,38 @@ export function createChipScene(canvas: HTMLCanvasElement, layout: Layout, items
             f.position.y = still ? 0 : Math.sin(t * 1.4 + i) * 0.08;
         });
         groups.forEach((group, id) => group.scale.setScalar(id === selected && layout !== 'garage' ? 1.18 : 1));
+        if (building !== null && !vehicle) {
+            // One part every 0.6 s, each dropping into place.
+            building += dt * 1.6;
+            parts.forEach((part, i) => {
+                const shown = building! > i;
+                if (shown && !part.visible) part.position.y = 9;
+                part.visible = shown;
+                if (shown) part.position.y = part.position.y < 0.02 ? 0 : part.position.y * Math.exp(-dt * 7);
+            });
+            if (building > parts.length + 1.5) building = null;
+        }
         composer.render();
     });
 
     return {
+        /** Body, accent and trim colours of the vehicles. */
+        paint([body, accent, trim]: readonly [number, number, number]) {
+            white.color.set(body);
+            orange.color.set(accent);
+            blue.color.set(trim);
+        },
+        assemble() {
+            building = null;
+            showVehicle(null);
+            parts.forEach((part) => part.position.setY(0));
+            if (still) return;
+            building = 0;
+            parts.forEach((part) => (part.visible = false));
+        },
         select(id: string | null) {
             selected = id;
+            if (id && (isVehicle(id) ? vehicle !== id : vehicle !== null)) showVehicle(isVehicle(id) ? id : null);
             const g = id ? groups.get(id) : undefined;
             // Turn the station so the chosen piece faces the player.
             if (g && layout === 'station') theta = g.rotation.y;
