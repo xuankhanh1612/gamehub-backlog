@@ -1,0 +1,1070 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 8fca7bf..09a65da 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -41,11 +41,13 @@ import { PostcardRackViewport } from './components/PostcardRackViewport';
+ import { PaperBinViewport } from './components/PaperBinViewport';
+ import { StickerInspectorDock } from './components/StickerInspectorDock';
+ import { PrintModal } from './components/PrintModal';
++import { ChipInventoryBar } from './components/ChipInventoryBar';
+ import {
+   DEFAULT_FALLBACK_MODELS,
+   StickerStudioModal,
+ } from './components/StickerStudioModal';
+ import { asmrAudio } from './utils/asmrAudio';
++import { buildChipStickerInventory } from './data/chipStickers';
+ 
+ function createEmptyRack(): RackSlot[] {
+   return Array.from({ length: 16 }, (_, index) => ({
+@@ -108,6 +110,10 @@ export default function App() {
+   const [rackSlots, setRackSlots] = useState<RackSlot[]>(createEmptyRack);
+   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+ 
++  // Chip's sticker inventory (garage / station / family) — ready-made die-cut stickers
++  const [chipInventory, setChipInventory] = useState<GeneratedSticker[]>([]);
++  const [chipInventoryLoading, setChipInventoryLoading] = useState(true);
++
+   // Global pointer drag state across printer -> 3D object / postcard rack / paper bin / background
+   const [activeDrag, setActiveDrag] = useState<DragPayload | null>(null);
+   const [dragClientPos, setDragClientPos] = useState<{ x: number; y: number } | null>(null);
+@@ -231,6 +237,31 @@ export default function App() {
+     }
+   }, [isStudioOpen, checkStudioConnection]);
+ 
++  // Build Chip's sticker inventory once on mount (rasterizes the SVGs to PNGs).
++  useEffect(() => {
++    let cancelled = false;
++    setChipInventoryLoading(true);
++    buildChipStickerInventory()
++      .then((stickers) => {
++        if (!cancelled) {
++          setChipInventory(stickers);
++        }
++      })
++      .catch(() => {
++        if (!cancelled) {
++          setChipInventory([]);
++        }
++      })
++      .finally(() => {
++        if (!cancelled) {
++          setChipInventoryLoading(false);
++        }
++      });
++    return () => {
++      cancelled = true;
++    };
++  }, []);
++
+   const handleSelectStudioModel = useCallback(
+     (modelId: StickerModelId) => {
+       setStudioModel(modelId);
+@@ -755,6 +786,28 @@ export default function App() {
+     [],
+   );
+ 
++  // Pick a Chip inventory sticker: it's infinite, so it goes straight to a carried
++  // drag (peelComplete) like a sticker lifted from the rack.
++  const handleStartDragFromInventory = useCallback(
++    (sticker: GeneratedSticker, clientX: number, clientY: number) => {
++      dragStartPosRef.current = { x: clientX, y: clientY };
++      asmrAudio.playUiClick('soft');
++      const nextDrag: DragPayload = {
++        sticker,
++        source: 'inventory',
++        dragKind: 'sticker',
++        hasStickerOnSheet: true,
++        phase: 'dragging',
++        peelProgress: 1,
++        peelComplete: true,
++      };
++      activeDragRef.current = nextDrag;
++      setActiveDrag(nextDrag);
++      setDragClientPos({ x: clientX, y: clientY });
++    },
++    [],
++  );
++
+   const handlePickUpPlacedSticker = useCallback(
+     (id: string, clientX?: number, clientY?: number, startAsCarry = false) => {
+       const placed = placedStickers.find((s) => s.id === id);
+@@ -1329,6 +1382,9 @@ export default function App() {
+       chromebook: 0,
+       pixel: 0,
+       mouthguard: 0,
++      'chip-laptop': 0,
++      'chip-phone': 0,
++      'chip-box': 0,
+     };
+     for (const s of placedStickers) {
+       counts[s.objectId] += 1;
+@@ -1416,6 +1472,17 @@ export default function App() {
+         />
+       </div>
+ 
++      {/* Chip's sticker inventory: drag a sticker onto Chip's Laptop / Phone / Box */}
++      <div className="w-full px-3 sm:px-6 pt-2 pb-1 lg:absolute lg:bottom-20 lg:left-1/2 lg:-translate-x-1/2 lg:z-20 lg:w-auto lg:max-w-[640px] lg:px-0">
++        <div className="rounded-xl border border-[#e5e5e5] bg-[#fafafa]/95 backdrop-blur-sm px-3 py-2 shadow-[0_4px_14px_rgba(0,0,0,0.06)]">
++          <ChipInventoryBar
++            stickers={chipInventory}
++            isLoading={chipInventoryLoading}
++            onStartDrag={handleStartDragFromInventory}
++          />
++        </div>
++      </div>
++
+       {/* Stickers placed directly onto the studio background */}
+       <div className="pointer-events-none fixed inset-0 z-[15] overflow-hidden">
+         {backgroundStickers.map((bg) => {
+diff --git a/src/components/ChipInventoryBar.tsx b/src/components/ChipInventoryBar.tsx
+new file mode 100644
+index 0000000..70b19fe
+--- /dev/null
++++ b/src/components/ChipInventoryBar.tsx
+@@ -0,0 +1,108 @@
++/**
++ * @license
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++import React from 'react';
++import type { GeneratedSticker } from '../types/sticker';
++import {
++  CHIP_INVENTORY_CATEGORIES,
++  CHIP_INVENTORY_ITEMS,
++  ChipInventoryCategory,
++  chipCategoryLabel,
++} from '../data/chipStickers';
++
++// Map inventory item id -> category, derived from the data module so the bar
++// stays in sync without importing the full item list here.
++const CHIP_INVENTORY_ITEMS_MAP: Record<string, ChipInventoryCategory> = Object.fromEntries(
++  CHIP_INVENTORY_ITEMS.map((item) => [item.id, item.category]),
++);
++
++interface ChipInventoryBarProps {
++  stickers: GeneratedSticker[];
++  isLoading: boolean;
++  onStartDrag: (sticker: GeneratedSticker, clientX: number, clientY: number) => void;
++}
++
++/**
++ * Chip's sticker inventory (game9k.com/chip/garage, /chip/station, /chip/family):
++ * a fixed library of ready-made die-cut stickers. Pick one and drag it onto
++ * Chip's Laptop, Phone or Box to preview printing it. The stickers are infinite —
++ * picking one never consumes it.
++ */
++export const ChipInventoryBar: React.FC<ChipInventoryBarProps> = ({
++  stickers,
++  isLoading,
++  onStartDrag,
++}) => {
++  const byCategory = (category: ChipInventoryCategory) =>
++    stickers.filter((s) => {
++      const id = s.id.replace(/^chip-inv-/, '');
++      return CHIP_INVENTORY_CATEGORIES.includes(category) && CHIP_INVENTORY_ITEMS_MAP[id] === category;
++    });
++
++  if (isLoading) {
++    return (
++      <div className="flex items-center justify-center gap-2 text-xs text-zinc-500 px-3 py-2">
++        <span className="inline-block w-3.5 h-3.5 border-2 border-zinc-300 border-t-[#9CE023] rounded-full animate-spin" />
++        Loading Chip's sticker inventory…
++      </div>
++    );
++  }
++
++  if (stickers.length === 0) {
++    return null;
++  }
++
++  return (
++    <div className="flex flex-col gap-1.5">
++      <div className="flex items-center gap-2 px-1">
++        <span className="text-[10px] font-bold tracking-wider text-[#141414] uppercase">
++          Chip's Inventory
++        </span>
++        <span className="text-[10px] text-zinc-500">
++          Drag a sticker onto {`Chip's Laptop / Phone / Box`} to preview the print
++        </span>
++      </div>
++      <div className="flex flex-row items-stretch gap-3 overflow-x-auto pb-1">
++        {CHIP_INVENTORY_CATEGORIES.map((category) => {
++          const items = byCategory(category);
++          if (items.length === 0) return null;
++          return (
++            <div
++              key={category}
++              className="flex flex-col gap-1 min-w-0 flex-1"
++            >
++              <span className="text-[10px] font-semibold tracking-wide text-zinc-500 uppercase">
++                {chipCategoryLabel(category)}
++              </span>
++              <div className="flex items-center gap-2 overflow-x-auto pb-1">
++                {items.map((sticker) => (
++                  <button
++                    key={sticker.id}
++                    type="button"
++                    title={`${sticker.title} — drag onto an object`}
++                    aria-label={`Drag ${sticker.title} sticker`}
++                    onPointerDown={(e) => {
++                      e.preventDefault();
++                      onStartDrag(sticker, e.clientX, e.clientY);
++                    }}
++                    className="shrink-0 w-[52px] h-[52px] rounded-lg border border-[#d4d4d8] bg-white flex items-center justify-center cursor-grab active:cursor-grabbing touch-none hover:border-[#9CE023] hover:scale-[1.04] transition-transform"
++                  >
++                    <img
++                      src={sticker.dataUrl}
++                      alt={sticker.title}
++                      draggable={false}
++                      className="w-[42px] h-[42px] object-contain"
++                    />
++                  </button>
++                ))}
++              </div>
++            </div>
++          );
++        })}
++      </div>
++    </div>
++  );
++};
++
+diff --git a/src/components/ObjectSelectorBar.tsx b/src/components/ObjectSelectorBar.tsx
+index cd41dd2..fa2fdf4 100644
+--- a/src/components/ObjectSelectorBar.tsx
++++ b/src/components/ObjectSelectorBar.tsx
+@@ -12,14 +12,58 @@ interface ObjectSelectorBarProps {
+   stickerCounts: Record<TargetObjectId, number>;
+ }
+ 
++/** All target objects, Chip's three first so the new feature sits up front. */
++export const OBJECT_IDS: TargetObjectId[] = [
++  'chip-laptop',
++  'chip-phone',
++  'chip-box',
++  'chromebook',
++  'pixel',
++  'mouthguard',
++];
++
++const THUMB_CLASS =
++  'w-[46px] h-[46px] sm:w-[62px] sm:h-[62px] object-contain pointer-events-none select-none';
++
++const ChipLaptopThumb: React.FC = () => (
++  <svg viewBox="0 0 64 64" className={THUMB_CLASS} aria-hidden="true">
++    <rect x="10" y="40" width="44" height="14" rx="3" fill="#e6e8ed" stroke="#9aa0a6" strokeWidth="1.5" />
++    <rect x="14" y="38" width="36" height="6" rx="2" fill="#ffffff" stroke="#9aa0a6" strokeWidth="1" />
++    <path d="M10 40 L14 20 L50 20 L54 40 Z" fill="#ffffff" stroke="#9aa0a6" strokeWidth="1.5" />
++    <rect x="18" y="24" width="28" height="12" rx="1.5" fill="#121317" />
++    <path d="M12 40 L16 20" stroke="#9aa0a6" strokeWidth="1.5" />
++  </svg>
++);
++
++const ChipPhoneThumb: React.FC = () => (
++  <svg viewBox="0 0 64 64" className={THUMB_CLASS} aria-hidden="true">
++    <rect x="22" y="6" width="20" height="52" rx="5" fill="#dad7d0" stroke="#9aa0a6" strokeWidth="1.5" />
++    <rect x="25" y="12" width="14" height="38" rx="2" fill="#0f1013" />
++    <circle cx="32" cy="46" r="2.4" fill="#162238" />
++  </svg>
++);
++
++const ChipBoxThumb: React.FC = () => (
++  <svg viewBox="0 0 64 64" className={THUMB_CLASS} aria-hidden="true">
++    <path d="M12 24 L32 14 L52 24 L32 34 Z" fill="#d9b27a" stroke="#b58a52" strokeWidth="1.5" />
++    <path d="M12 24 L12 48 L32 58 L32 34 Z" fill="#c79a64" stroke="#b58a52" strokeWidth="1.5" />
++    <path d="M52 24 L52 48 L32 58 L32 34 Z" fill="#b58a52" stroke="#9a7340" strokeWidth="1.5" />
++    <rect x="26" y="22" width="12" height="4" rx="1" fill="#f0e6c8" />
++  </svg>
++);
++
+ const ObjectThumb: React.FC<{ id: TargetObjectId }> = ({ id }) => {
++  if (id === 'chip-laptop') return <ChipLaptopThumb />;
++  if (id === 'chip-phone') return <ChipPhoneThumb />;
++  if (id === 'chip-box') return <ChipBoxThumb />;
++
+   if (id === 'chromebook') {
+     return (
+       <img
+         src="/assets/thumb-chromebook.png"
+         alt=""
+         draggable={false}
+-        className="w-[46px] h-[46px] sm:w-[62px] sm:h-[62px] object-contain pointer-events-none select-none"
++        className={THUMB_CLASS}
+       />
+     );
+   }
+@@ -30,7 +74,7 @@ const ObjectThumb: React.FC<{ id: TargetObjectId }> = ({ id }) => {
+         src="/assets/thumb-pixel.png"
+         alt=""
+         draggable={false}
+-        className="w-[46px] h-[46px] sm:w-[62px] sm:h-[62px] object-contain pointer-events-none select-none"
++        className={THUMB_CLASS}
+       />
+     );
+   }
+@@ -40,7 +84,7 @@ const ObjectThumb: React.FC<{ id: TargetObjectId }> = ({ id }) => {
+       src="/assets/thumb-mouthguard.png"
+       alt=""
+       draggable={false}
+-      className="w-[62px] h-[62px] object-contain pointer-events-none select-none"
++      className={THUMB_CLASS}
+     />
+   );
+ };
+@@ -50,12 +94,10 @@ export const ObjectSelectorBar: React.FC<ObjectSelectorBarProps> = ({
+   onSelectObject,
+   stickerCounts,
+ }) => {
+-  const items: TargetObjectId[] = ['chromebook', 'pixel', 'mouthguard'];
+-
+   return (
+     <div className="flex flex-col items-center gap-1.5">
+       <div className="flex items-center gap-2.5">
+-        {items.map((id) => {
++        {OBJECT_IDS.map((id) => {
+           const spec = OBJECT_SPECS[id];
+           const isActive = activeObjectId === id;
+           const count = stickerCounts[id];
+diff --git a/src/components/ObjectViewport3D.tsx b/src/components/ObjectViewport3D.tsx
+index dcbc7d6..e0c86ce 100644
+--- a/src/components/ObjectViewport3D.tsx
++++ b/src/components/ObjectViewport3D.tsx
+@@ -1001,6 +1001,15 @@ export const ObjectViewport3D: React.FC<ObjectViewport3DProps> = ({
+     } else if (activeObjectId === 'pixel') {
+       state.shadowPlane.position.y = -0.86;
+       state.shadowPlane.scale.set(0.45, 0.45, 0.45);
++    } else if (activeObjectId === 'chip-laptop') {
++      state.shadowPlane.position.y = -0.02;
++      state.shadowPlane.scale.set(1.0, 1.0, 1.0);
++    } else if (activeObjectId === 'chip-phone') {
++      state.shadowPlane.position.y = -0.86;
++      state.shadowPlane.scale.set(0.45, 0.45, 0.45);
++    } else if (activeObjectId === 'chip-box') {
++      state.shadowPlane.position.y = -0.62;
++      state.shadowPlane.scale.set(0.7, 0.7, 0.7);
+     } else {
+       state.shadowPlane.position.y = -0.18;
+       state.shadowPlane.scale.set(0.45, 0.45, 0.45);
+diff --git a/src/data/chipStickers.ts b/src/data/chipStickers.ts
+new file mode 100644
+index 0000000..de85bf0
+--- /dev/null
++++ b/src/data/chipStickers.ts
+@@ -0,0 +1,229 @@
++/**
++ * @license
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++import type { GeneratedSticker } from '../types/sticker';
++import { rasterizeDieCutSticker } from '../utils/stickerRasterizer';
++
++/**
++ * Chip's sticker inventory (game9k.com/chip/garage, /chip/station, /chip/family):
++ * a fixed library of die-cut stickers drawn from Chip's own item sets. Unlike the
++ * Gemini-generated stickers, these are ready-made — pick one and preview-print it
++ * onto Chip's Laptop, Phone or Box. Each SVG is rasterized to a transparent PNG
++ * with a die-cut white vinyl border, the same treatment as a generated sticker.
++ */
++export type ChipInventoryCategory = 'garage' | 'station' | 'family';
++
++export interface ChipInventoryItem {
++  id: string;
++  title: string;
++  category: ChipInventoryCategory;
++  prompt: string;
++  /** 512×512 SVG markup, transparent background, illustration centered. */
++  svg: string;
++}
++
++const CATEGORY_LABELS: Record<ChipInventoryCategory, string> = {
++  garage: 'Garage',
++  station: 'Station',
++  family: 'Family',
++};
++
++export const CHIP_INVENTORY_CATEGORIES: ChipInventoryCategory[] = [
++  'garage',
++  'station',
++  'family',
++];
++
++export function chipCategoryLabel(category: ChipInventoryCategory): string {
++  return CATEGORY_LABELS[category];
++}
++
++const SVG_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">';
++const SVG_CLOSE = '</svg>';
++
++const ITEM_SVG: Record<string, string> = {
++  'chip-car': `${SVG_OPEN}
++  <g>
++    <rect x="120" y="210" width="272" height="96" rx="34" fill="#E63329"/>
++    <path d="M150 210 q40 -78 110 -78 q70 0 110 78 Z" fill="#FF6B5E"/>
++    <rect x="186" y="176" width="140" height="58" rx="18" fill="#3FD8E0" opacity="0.92"/>
++    <circle cx="180" cy="318" r="34" fill="#141414"/>
++    <circle cx="180" cy="318" r="15" fill="#3a3a3a"/>
++    <circle cx="344" cy="318" r="34" fill="#141414"/>
++    <circle cx="344" cy="318" r="15" fill="#3a3a3a"/>
++    <rect x="376" y="248" width="16" height="20" rx="5" fill="#FFCE1B"/>
++    <rect x="120" y="248" width="14" height="16" rx="5" fill="#FFCE1B" opacity="0.8"/>
++  </g>${SVG_CLOSE}`,
++
++  'chip-scooter': `${SVG_OPEN}
++  <g>
++    <rect x="150" y="300" width="212" height="34" rx="17" fill="#9CE023"/>
++    <path d="M256 300 L256 180 q0 -22 22 -22 q22 0 22 22 L300 300" fill="none" stroke="#3a7d12" stroke-width="18" stroke-linecap="round"/>
++    <rect x="286" y="150" width="70" height="20" rx="10" fill="#3a7d12"/>
++    <circle cx="200" cy="338" r="34" fill="#141414"/>
++    <circle cx="200" cy="338" r="14" fill="#3a3a3a"/>
++    <circle cx="330" cy="338" r="22" fill="#141414"/>
++    <circle cx="330" cy="338" r="9" fill="#3a3a3a"/>
++  </g>${SVG_CLOSE}`,
++
++  'chip-bike': `${SVG_OPEN}
++  <g fill="none" stroke="#1E5EFF" stroke-width="16" stroke-linecap="round">
++    <circle cx="168" cy="330" r="78"/>
++    <circle cx="348" cy="330" r="78"/>
++    <path d="M168 330 L262 210 L348 330 M262 210 L296 168 M262 210 L232 170"/>
++  </g>
++  <g fill="#141414">
++    <circle cx="168" cy="330" r="14"/>
++    <circle cx="348" cy="330" r="14"/>
++  </g>
++  <path d="M296 168 q14 -10 28 0" fill="none" stroke="#141414" stroke-width="14" stroke-linecap="round"/>
++  <ellipse cx="250" cy="200" rx="26" ry="14" fill="#141414"/>
++  ${SVG_CLOSE}`,
++
++  'chip-rocket': `${SVG_OPEN}
++  <g>
++    <path d="M256 96 q64 0 64 96 L320 360 L192 360 L192 192 q0 -96 64 -96 Z" fill="#F7F3E9"/>
++    <circle cx="256" cy="210" r="30" fill="#3FD8E0"/>
++    <circle cx="256" cy="210" r="18" fill="#141414"/>
++    <path d="M192 300 L150 372 L192 360 Z" fill="#E63329"/>
++    <path d="M320 300 L362 372 L320 360 Z" fill="#E63329"/>
++    <path d="M230 360 q26 40 52 0 Z" fill="#FF6B1A"/>
++    <path d="M238 360 q18 28 36 0 Z" fill="#FFCE1B"/>
++  </g>${SVG_CLOSE}`,
++
++  'chip-satellite': `${SVG_OPEN}
++  <g>
++    <rect x="216" y="226" width="80" height="60" rx="10" fill="#6E35E8"/>
++    <rect x="228" y="240" width="56" height="32" rx="6" fill="#3FD8E0"/>
++    <rect x="120" y="232" width="84" height="48" rx="8" fill="#1E5EFF"/>
++    <rect x="308" y="232" width="84" height="48" rx="8" fill="#1E5EFF"/>
++    <rect x="248" y="186" width="16" height="40" fill="#9CE023"/>
++    <circle cx="256" cy="178" r="12" fill="#FFCE1B"/>
++    <rect x="240" y="286" width="32" height="14" rx="5" fill="#9CE023"/>
++    <line x1="150" y1="226" x2="168" y2="246" stroke="#141414" stroke-width="6"/>
++    <line x1="396" y1="226" x2="378" y2="246" stroke="#141414" stroke-width="6"/>
++  </g>${SVG_CLOSE}`,
++
++  'chip-planet': `${SVG_OPEN}
++  <g>
++    <ellipse cx="256" cy="256" rx="186" ry="60" fill="none" stroke="#6E35E8" stroke-width="20" opacity="0.85" transform="rotate(-18 256 256)"/>
++    <circle cx="256" cy="256" r="120" fill="#6E35E8"/>
++    <circle cx="214" cy="220" r="26" fill="#3FD8E0" opacity="0.55"/>
++    <circle cx="290" cy="290" r="34" fill="#FF6B5E" opacity="0.5"/>
++    <circle cx="320" cy="200" r="12" fill="#141414" opacity="0.25"/>
++  </g>${SVG_CLOSE}`,
++
++  'chip-tree': `${SVG_OPEN}
++  <g>
++    <rect x="238" y="270" width="48" height="120" rx="10" fill="#8a5a2b"/>
++    <circle cx="256" cy="180" r="78" fill="#3a7d12"/>
++    <circle cx="196" cy="220" r="56" fill="#9CE023"/>
++    <circle cx="316" cy="220" r="56" fill="#9CE023"/>
++    <circle cx="256" cy="250" r="60" fill="#2f6b10"/>
++  </g>${SVG_CLOSE}`,
++
++  'chip-home': `${SVG_OPEN}
++  <g>
++    <path d="M168 268 L256 150 L344 268 Z" fill="#E63329"/>
++    <rect x="196" y="268" width="120" height="120" fill="#F7C948"/>
++    <rect x="236" y="320" width="44" height="68" fill="#8a5a2b"/>
++    <rect x="212" y="296" width="30" height="30" fill="#3FD8E0"/>
++    <rect x="274" y="296" width="30" height="30" fill="#3FD8E0"/>
++    <circle cx="262" cy="356" r="5" fill="#FFCE1B"/>
++  </g>${SVG_CLOSE}`,
++
++  'chip-heart': `${SVG_OPEN}
++  <g>
++    <path d="M256 372 C120 286 120 170 200 150 C232 138 256 168 256 188 C256 168 280 138 312 150 C392 170 392 286 256 372 Z" fill="#FA8FC5"/>
++    <path d="M256 372 C160 300 160 210 214 196 C236 186 250 204 256 216 C262 204 276 186 298 196 C352 210 352 300 256 372 Z" fill="#ffffff" opacity="0.45"/>
++  </g>${SVG_CLOSE}`,
++};
++
++export const CHIP_INVENTORY_ITEMS: ChipInventoryItem[] = [
++  {
++    id: 'chip-car',
++    title: "Chip's Car",
++    category: 'garage',
++    prompt: "Chip's garage car sticker",
++    svg: ITEM_SVG['chip-car'],
++  },
++  {
++    id: 'chip-scooter',
++    title: "Chip's Scooter",
++    category: 'garage',
++    prompt: "Chip's garage scooter sticker",
++    svg: ITEM_SVG['chip-scooter'],
++  },
++  {
++    id: 'chip-bike',
++    title: "Chip's Bike",
++    category: 'garage',
++    prompt: "Chip's garage bike sticker",
++    svg: ITEM_SVG['chip-bike'],
++  },
++  {
++    id: 'chip-rocket',
++    title: 'Rocket',
++    category: 'station',
++    prompt: 'Chip station rocket sticker',
++    svg: ITEM_SVG['chip-rocket'],
++  },
++  {
++    id: 'chip-satellite',
++    title: 'Satellite',
++    category: 'station',
++    prompt: 'Chip station satellite sticker',
++    svg: ITEM_SVG['chip-satellite'],
++  },
++  {
++    id: 'chip-planet',
++    title: 'Planet',
++    category: 'station',
++    prompt: 'Chip station planet sticker',
++    svg: ITEM_SVG['chip-planet'],
++  },
++  {
++    id: 'chip-tree',
++    title: 'Family Tree',
++    category: 'family',
++    prompt: 'Chip family tree sticker',
++    svg: ITEM_SVG['chip-tree'],
++  },
++  {
++    id: 'chip-home',
++    title: 'Home',
++    category: 'family',
++    prompt: 'Chip family home sticker',
++    svg: ITEM_SVG['chip-home'],
++  },
++  {
++    id: 'chip-heart',
++    title: 'Heart',
++    category: 'family',
++    prompt: 'Chip family heart sticker',
++    svg: ITEM_SVG['chip-heart'],
++  },
++];
++
++/**
++ * Rasterize every Chip inventory SVG into a ready-to-print die-cut sticker.
++ * Runs in the browser (uses canvas); call once on mount and cache the result.
++ */
++export async function buildChipStickerInventory(): Promise<GeneratedSticker[]> {
++  const baseTime = Date.now();
++  return Promise.all(
++    CHIP_INVENTORY_ITEMS.map((item, index) =>
++      rasterizeDieCutSticker(item.svg, { shape: 'diecut' }).then((rasterized) => ({
++        id: `chip-inv-${item.id}`,
++        prompt: item.prompt,
++        title: item.title,
++        svg: item.svg,
++        dataUrl: rasterized.dataUrl,
++        aspectRatio: rasterized.aspectRatio,
++        createdAt: baseTime + index,
++      })),
++    ),
++  );
++}
+diff --git a/src/three/models.ts b/src/three/models.ts
+index 6feee2b..e1a9fd3 100644
+--- a/src/three/models.ts
++++ b/src/three/models.ts
+@@ -1202,6 +1202,395 @@ export function buildMouthguardCaseModel(maxAnisotropy: number): ProceduralModel
+   };
+ }
+ 
++/**
++ * Chip's Laptop in real-world scale: 1 Three.js unit = 100 mm.
++ * Width: 320 mm (3.2), Depth: 220 mm (2.2). Open lid ~108°, static (no latch).
++ * Stickerable surfaces: the top deck, the lid back and the screen.
++ */
++export function buildChipLaptopModel(maxAnisotropy: number): ProceduralModelResult {
++  const group = new THREE.Group();
++  group.name = 'chip_laptop_root';
++
++  const geometries: THREE.BufferGeometry[] = [];
++  const materials: THREE.Material[] = [];
++  const textures: THREE.Texture[] = [];
++  const stickerableMeshes: THREE.Mesh[] = [];
++
++  const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
++    geometries.push(g);
++    return g;
++  };
++  const trackMat = <T extends THREE.Material>(m: T): T => {
++    materials.push(m);
++    return m;
++  };
++
++  const aluminumMat = trackMat(
++    new THREE.MeshStandardMaterial({ color: 0xe6e8ed, roughness: 0.38, metalness: 0.36 }),
++  );
++  const deckMat = trackMat(
++    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42, metalness: 0.28 }),
++  );
++  const lidMat = trackMat(
++    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.36, metalness: 0.34 }),
++  );
++  const bezelMat = trackMat(
++    new THREE.MeshPhysicalMaterial({
++      color: 0x121317,
++      roughness: 0.24,
++      metalness: 0.08,
++      clearcoat: 0.65,
++      clearcoatRoughness: 0.14,
++    }),
++  );
++  const screenMat = trackMat(
++    new THREE.MeshPhysicalMaterial({
++      color: 0xffffff,
++      roughness: 0.045,
++      metalness: 0.08,
++      ior: 1.52,
++      reflectivity: 1.0,
++      clearcoat: 1.0,
++      clearcoatRoughness: 0.03,
++      envMapIntensity: 1.9,
++    }),
++  );
++  const darkAccentMat = trackMat(
++    new THREE.MeshStandardMaterial({ color: 0x1d1f24, roughness: 0.65, metalness: 0.1 }),
++  );
++
++  // 1. Aluminum base chassis (3.2 x 2.2 x 0.09)
++  const baseShape = createRoundedRectShape(3.2, 2.2, 0.11);
++  const baseGeo = trackGeo(
++    new THREE.ExtrudeGeometry(baseShape, {
++      depth: 0.068,
++      bevelEnabled: true,
++      bevelThickness: 0.024,
++      bevelSize: 0.025,
++      bevelSegments: 4,
++    }),
++  );
++  baseGeo.rotateX(-Math.PI / 2);
++  baseGeo.center();
++  const baseMesh = new THREE.Mesh(baseGeo, aluminumMat);
++  baseMesh.name = 'chip_laptop_base';
++  baseMesh.position.set(0, 0.045, 0);
++  baseMesh.castShadow = true;
++  baseMesh.receiveShadow = true;
++  group.add(baseMesh);
++
++  // 2. Stickerable top deck surface
++  const deckShape = createRoundedRectShape(3.1, 2.1, 0.105);
++  const deckGeo = trackGeo(new THREE.ShapeGeometry(deckShape));
++  deckGeo.rotateX(-Math.PI / 2);
++  normalizeHorizontalXZUVs(deckGeo, 3.1, 2.1, false);
++  const deckMesh = new THREE.Mesh(deckGeo, deckMat);
++  deckMesh.name = 'chip_laptop_deck';
++  deckMesh.position.set(0, 0.096, 0);
++  deckMesh.receiveShadow = true;
++  deckMesh.userData.stickerable = true;
++  group.add(deckMesh);
++  stickerableMeshes.push(deckMesh);
++
++  // 3. Hinge barrel at rear edge
++  const hingeGeo = trackGeo(new THREE.CylinderGeometry(0.04, 0.04, 2.2, 18));
++  hingeGeo.rotateZ(Math.PI / 2);
++  const hinge = new THREE.Mesh(hingeGeo, darkAccentMat);
++  hinge.position.set(0, 0.10, -1.05);
++  group.add(hinge);
++
++  // 4. Open lid pivot at rear edge
++  const lidPivot = new THREE.Group();
++  lidPivot.position.set(0, 0.1, -1.05);
++  lidPivot.rotation.x = -0.4;
++  group.add(lidPivot);
++
++  const lidShape = createRoundedRectShape(3.25, 2.22, 0.11);
++  const lidGeo = trackGeo(
++    new THREE.ExtrudeGeometry(lidShape, {
++      depth: 0.04,
++      bevelEnabled: true,
++      bevelThickness: 0.012,
++      bevelSize: 0.012,
++      bevelSegments: 3,
++    }),
++  );
++  lidGeo.translate(0, 1.11, -0.03);
++  normalizePlanarUVs(lidGeo);
++  const lidMesh = new THREE.Mesh(lidGeo, lidMat);
++  lidMesh.name = 'chip_laptop_lid';
++  lidMesh.castShadow = true;
++  lidMesh.receiveShadow = true;
++  lidMesh.userData.stickerable = true;
++  lidPivot.add(lidMesh);
++  stickerableMeshes.push(lidMesh);
++
++  // Bezel + screen on the front of the lid
++  const bezelShape = createRoundedRectShape(3.16, 2.12, 0.08);
++  const bezelGeo = trackGeo(new THREE.ShapeGeometry(bezelShape));
++  bezelGeo.translate(0, 1.11, 0.026);
++  const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
++  lidPivot.add(bezelMesh);
++
++  const screenGeo = trackGeo(new THREE.PlaneGeometry(3.02, 1.88));
++  screenGeo.translate(0, 1.15, 0.029);
++  const screenMesh = new THREE.Mesh(screenGeo, screenMat);
++  screenMesh.name = 'chip_laptop_screen';
++  screenMesh.userData.stickerable = true;
++  lidPivot.add(screenMesh);
++  stickerableMeshes.push(screenMesh);
++
++  return {
++    group,
++    stickerableMeshes,
++    disposables: { geometries, materials, textures },
++  };
++}
++
++/**
++ * Chip's Phone in real-world scale: 1 unit = 100 mm.
++ * Width: 75 mm (0.75), Height: 160 mm (1.6), Depth: 9 mm (0.09).
++ * Stickerable surfaces: the back glass and the front screen.
++ */
++export function buildChipPhoneModel(maxAnisotropy: number): ProceduralModelResult {
++  const group = new THREE.Group();
++  group.name = 'chip_phone_root';
++
++  const geometries: THREE.BufferGeometry[] = [];
++  const materials: THREE.Material[] = [];
++  const textures: THREE.Texture[] = [];
++  const stickerableMeshes: THREE.Mesh[] = [];
++
++  const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
++    geometries.push(g);
++    return g;
++  };
++  const trackMat = <T extends THREE.Material>(m: T): T => {
++    materials.push(m);
++    return m;
++  };
++
++  const railMat = trackMat(
++    new THREE.MeshStandardMaterial({ color: 0xdad7d0, roughness: 0.28, metalness: 0.78 }),
++  );
++  const backGlassMat = trackMat(
++    new THREE.MeshPhysicalMaterial({
++      color: 0xffffff,
++      roughness: 0.36,
++      metalness: 0.04,
++      clearcoat: 0.52,
++      clearcoatRoughness: 0.24,
++    }),
++  );
++  const darkGlassMat = trackMat(
++    new THREE.MeshPhysicalMaterial({
++      color: 0x0f1013,
++      roughness: 0.12,
++      metalness: 0.15,
++      clearcoat: 0.9,
++    }),
++  );
++  const lensRingMat = trackMat(
++    new THREE.MeshStandardMaterial({ color: 0x2a2c32, roughness: 0.25, metalness: 0.65 }),
++  );
++  const opticsMat = trackMat(
++    new THREE.MeshPhysicalMaterial({
++      color: 0x162238,
++      roughness: 0.08,
++      metalness: 0.2,
++      clearcoat: 1.0,
++    }),
++  );
++  const screenMat = trackMat(
++    new THREE.MeshPhysicalMaterial({
++      color: 0xffffff,
++      roughness: 0.04,
++      metalness: 0.08,
++      ior: 1.52,
++      reflectivity: 1.0,
++      clearcoat: 1.0,
++      clearcoatRoughness: 0.03,
++      envMapIntensity: 1.9,
++    }),
++  );
++
++  // 1. Aluminum chassis rail (0.75 x 1.6 x 0.085)
++  const bodyShape = createRoundedRectShape(0.75, 1.6, 0.12);
++  const frameGeo = trackGeo(
++    new THREE.ExtrudeGeometry(bodyShape, {
++      depth: 0.068,
++      bevelEnabled: true,
++      bevelThickness: 0.008,
++      bevelSize: 0.008,
++      bevelSegments: 4,
++    }),
++  );
++  frameGeo.center();
++  const frameMesh = new THREE.Mesh(frameGeo, railMat);
++  frameMesh.castShadow = true;
++  frameMesh.receiveShadow = true;
++  group.add(frameMesh);
++
++  // 2. Stickerable back glass plate (-Z)
++  const backShape = createRoundedRectShape(0.72, 1.57, 0.11);
++  const backGeo = trackGeo(
++    new THREE.ExtrudeGeometry(backShape, {
++      depth: 0.008,
++      bevelEnabled: true,
++      bevelThickness: 0.003,
++      bevelSize: 0.003,
++      bevelSegments: 2,
++    }),
++  );
++  backGeo.center();
++  normalizePlanarUVs(backGeo);
++  const backMesh = new THREE.Mesh(backGeo, backGlassMat);
++  backMesh.name = 'chip_phone_back';
++  backMesh.position.set(0, 0, -0.041);
++  backMesh.userData.stickerable = true;
++  group.add(backMesh);
++  stickerableMeshes.push(backMesh);
++
++  // 3. Camera island on the upper back
++  const islandShape = createRoundedRectShape(0.42, 0.16, 0.07);
++  const islandGeo = trackGeo(
++    new THREE.ExtrudeGeometry(islandShape, {
++      depth: 0.022,
++      bevelEnabled: true,
++      bevelThickness: 0.006,
++      bevelSize: 0.006,
++      bevelSegments: 3,
++    }),
++  );
++  islandGeo.center();
++  const islandMesh = new THREE.Mesh(islandGeo, railMat);
++  islandMesh.position.set(0, 0.46, -0.054);
++  group.add(islandMesh);
++
++  const lensRingGeo = trackGeo(new THREE.CylinderGeometry(0.03, 0.03, 0.005, 22));
++  lensRingGeo.rotateX(Math.PI / 2);
++  const lensGlassGeo = trackGeo(new THREE.CylinderGeometry(0.017, 0.017, 0.006, 18));
++  lensGlassGeo.rotateX(Math.PI / 2);
++  [-0.09, 0.0].forEach((lx) => {
++    const ring = new THREE.Mesh(lensRingGeo, lensRingMat);
++    ring.position.set(lx, 0.46, -0.069);
++    group.add(ring);
++    const lensGlass = new THREE.Mesh(lensGlassGeo, opticsMat);
++    lensGlass.position.set(lx, 0.46, -0.0705);
++    group.add(lensGlass);
++  });
++
++  // 4. Stickerable front screen (+Z)
++  const frontShape = createRoundedRectShape(0.72, 1.57, 0.11);
++  const frontGeo = trackGeo(new THREE.ShapeGeometry(frontShape));
++  normalizePlanarUVs(frontGeo);
++  const frontMesh = new THREE.Mesh(frontGeo, screenMat);
++  frontMesh.name = 'chip_phone_screen';
++  frontMesh.position.set(0, 0, 0.044);
++  frontMesh.userData.stickerable = true;
++  group.add(frontMesh);
++  stickerableMeshes.push(frontMesh);
++
++  // 5. Side power button
++  const btnShape = createRoundedRectShape(0.016, 0.1, 0.007);
++  const powerGeo = trackGeo(
++    new THREE.ExtrudeGeometry(btnShape, { depth: 0.012, bevelEnabled: false }),
++  );
++  powerGeo.rotateY(Math.PI / 2);
++  powerGeo.center();
++  const powerBtn = new THREE.Mesh(powerGeo, railMat);
++  powerBtn.position.set(0.374, 0.18, 0);
++  group.add(powerBtn);
++
++  return {
++    group,
++    stickerableMeshes,
++    interactivePhoneScreen: undefined,
++    disposables: { geometries, materials, textures },
++  };
++}
++
++/**
++ * Chip's Box in real-world scale: 1 unit = 100 mm.
++ * 150 x 120 x 120 mm. A sealed cardboard carton; the whole shell is stickerable,
++ * so decals project onto whichever face the user taps (top or any side).
++ */
++export function buildChipBoxModel(maxAnisotropy: number): ProceduralModelResult {
++  const group = new THREE.Group();
++  group.name = 'chip_box_root';
++
++  const geometries: THREE.BufferGeometry[] = [];
++  const materials: THREE.Material[] = [];
++  const textures: THREE.Texture[] = [];
++  const stickerableMeshes: THREE.Mesh[] = [];
++
++  const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
++    geometries.push(g);
++    return g;
++  };
++  const trackMat = <T extends THREE.Material>(m: T): T => {
++    materials.push(m);
++    return m;
++  };
++
++  const cardboardMat = trackMat(
++    new THREE.MeshStandardMaterial({ color: 0xd9b27a, roughness: 0.78, metalness: 0.02 }),
++  );
++  const tapeMat = trackMat(
++    new THREE.MeshStandardMaterial({ color: 0xf0e6c8, roughness: 0.6, metalness: 0.02 }),
++  );
++  const lineMat = trackMat(
++    new THREE.MeshStandardMaterial({ color: 0xb58a52, roughness: 0.8, metalness: 0.02 }),
++  );
++
++  // 1. Rounded carton body (1.5 x 1.2 wide/deep, 1.2 tall)
++  const bodyShape = createRoundedRectShape(1.5, 1.2, 0.08);
++  const bodyGeo = trackGeo(
++    new THREE.ExtrudeGeometry(bodyShape, {
++      depth: 1.2,
++      bevelEnabled: true,
++      bevelThickness: 0.02,
++      bevelSize: 0.02,
++      bevelSegments: 3,
++    }),
++  );
++  bodyGeo.rotateX(-Math.PI / 2);
++  bodyGeo.translate(0, 0.6, 0);
++  const bodyMesh = new THREE.Mesh(bodyGeo, cardboardMat);
++  bodyMesh.name = 'chip_box_body';
++  bodyMesh.castShadow = true;
++  bodyMesh.receiveShadow = true;
++  bodyMesh.userData.stickerable = true;
++  group.add(bodyMesh);
++  stickerableMeshes.push(bodyMesh);
++
++  // 2. Packing tape band across the top lid seam
++  const tapeGeo = trackGeo(new THREE.BoxGeometry(1.56, 0.05, 0.32));
++  const tape = new THREE.Mesh(tapeGeo, tapeMat);
++  tape.position.set(0, 1.2, 0);
++  group.add(tape);
++
++  // 3. Lid seam line around the top edge
++  const seamGeo = trackGeo(new THREE.BoxGeometry(1.54, 0.02, 0.04));
++  [-0.58, 0.58].forEach((sx) => {
++    const seam = new THREE.Mesh(seamGeo, lineMat);
++    seam.position.set(sx, 1.19, 0);
++    group.add(seam);
++  });
++  const seamGeoT = trackGeo(new THREE.BoxGeometry(0.04, 0.02, 1.22));
++  [-0.58, 0.58].forEach((sz) => {
++    const seam = new THREE.Mesh(seamGeoT, lineMat);
++    seam.position.set(0, 1.19, sz);
++    group.add(seam);
++  });
++
++  return {
++    group,
++    stickerableMeshes,
++    disposables: { geometries, materials, textures },
++  };
++}
++
+ export function buildModelById(
+   id: TargetObjectId,
+   maxAnisotropy: number,
+@@ -1213,6 +1602,12 @@ export function buildModelById(
+       return buildPixelModel(maxAnisotropy);
+     case 'mouthguard':
+       return buildMouthguardCaseModel(maxAnisotropy);
++    case 'chip-laptop':
++      return buildChipLaptopModel(maxAnisotropy);
++    case 'chip-phone':
++      return buildChipPhoneModel(maxAnisotropy);
++    case 'chip-box':
++      return buildChipBoxModel(maxAnisotropy);
+   }
+ }
+ 
+diff --git a/src/types/sticker.ts b/src/types/sticker.ts
+index db98255..82c60fc 100644
+--- a/src/types/sticker.ts
++++ b/src/types/sticker.ts
+@@ -3,7 +3,13 @@
+  * SPDX-License-Identifier: Apache-2.0
+  */
+ 
+-export type TargetObjectId = 'chromebook' | 'pixel' | 'mouthguard';
++export type TargetObjectId =
++  | 'chromebook'
++  | 'pixel'
++  | 'mouthguard'
++  | 'chip-laptop'
++  | 'chip-phone'
++  | 'chip-box';
+ 
+ export type StickerStudioStyleId =
+   | 'customizable'
+@@ -216,6 +222,45 @@ export const OBJECT_SPECS: Record<TargetObjectId, ObjectSpec> = {
+     cameraPos: [-2.1, 1.95, 2.55],
+     cameraTarget: [0, 0, 0],
+   },
++  'chip-laptop': {
++    id: 'chip-laptop',
++    label: "Chip's Laptop",
++    dimensionsLabel: '320 × 220 mm',
++    widthMm: 320,
++    heightMm: 220,
++    depthMm: 20,
++    defaultStickerMm: 50,
++    minStickerMm: 20,
++    maxStickerMm: 120,
++    cameraPos: [-6.2, 4.1, 7.4],
++    cameraTarget: [0, 0.6, 0],
++  },
++  'chip-phone': {
++    id: 'chip-phone',
++    label: "Chip's Phone",
++    dimensionsLabel: '75 × 160 mm',
++    widthMm: 75,
++    heightMm: 160,
++    depthMm: 9,
++    defaultStickerMm: 30,
++    minStickerMm: 14,
++    maxStickerMm: 60,
++    cameraPos: [-2.9, 1.2, -3.9],
++    cameraTarget: [0, 0, 0],
++  },
++  'chip-box': {
++    id: 'chip-box',
++    label: "Chip's Box",
++    dimensionsLabel: '150 × 120 × 120 mm',
++    widthMm: 150,
++    heightMm: 120,
++    depthMm: 120,
++    defaultStickerMm: 40,
++    minStickerMm: 18,
++    maxStickerMm: 80,
++    cameraPos: [-3.2, 2.6, 3.6],
++    cameraTarget: [0, 0.3, 0],
++  },
+ };
+ 
+ export interface GeneratedSticker {
+@@ -285,7 +330,7 @@ export interface BackgroundSticker {
+ 
+ export interface DragPayload {
+   sticker: GeneratedSticker;
+-  source: 'printer' | 'rack' | 'object' | 'background';
++  source: 'printer' | 'rack' | 'object' | 'background' | 'inventory';
+   dragKind: 'sticker' | 'paper';
+   hasStickerOnSheet?: boolean;
+   rackSlotIndex?: number;
