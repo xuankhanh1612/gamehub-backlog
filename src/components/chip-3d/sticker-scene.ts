@@ -325,6 +325,15 @@ export function createStickerScene(
     canvas.addEventListener('pointerleave', up);
     canvas.addEventListener('wheel', wheel, { passive: false });
 
+    // Build the composer BEFORE the resize handler so the handler can safely
+    // reference `composer` without hitting a temporal-dead-zone error (the
+    // ResizeObserver fires on the next microtask, but the direct `resize()`
+    // call below runs synchronously and would touch an uninitialized binding).
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.45, 0.88));
+    composer.addPass(new OutputPass());
+
     const resize = () => {
         const { clientWidth: w, clientHeight: h } = canvas;
         if (!w || !h) return;
@@ -336,11 +345,6 @@ export function createStickerScene(
     const sizes = new ResizeObserver(resize);
     sizes.observe(canvas);
     resize();
-
-    const composer = new EffectComposer(renderer);
-    composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.45, 0.88));
-    composer.addPass(new OutputPass());
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let first = true;
