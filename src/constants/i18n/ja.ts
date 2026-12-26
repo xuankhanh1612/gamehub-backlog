@@ -6592,10 +6592,28 @@ const ja: Catalogue = {
         "クリスマスカード",
     "nav.chip.quiz":
         "Chipが挑戦",
+    "nav.chip.stickers":
+        "ステッカーを印刷",
     "seo.chipQuiz.title":
         "Chipが挑戦 — Game9Kの24/7クイズ",
     "seo.chipQuiz.description":
         "毎日、Game9Kの手作りのゲームから「Chipが挑戦」のクイズセットがランダムに選ばれます。点数はなし、何度でも遊べます。",
+    "seo.chipStickers.title":
+        "Chipのステッカー印刷 — ノートPC、携帯、箱でプレビュー",
+    "seo.chipStickers.description":
+        "Chipのアイテム収集から絵を選び、ノートPC、携帯または箱の上に置いて、印刷前にステッカーを確認しましょう。購入なし、ポイントなし、プレビューのみ。",
+    "chip.sticker.group.garage":
+        "ガレージ",
+    "chip.sticker.group.station":
+        "ステーション",
+    "chip.sticker.group.family":
+        "家族",
+    "chip.sticker.target.laptop":
+        "ノートPC",
+    "chip.sticker.target.phone":
+        "携帯",
+    "chip.sticker.target.box":
+        "箱",
     "chipQuiz.lead":
         "毎日、Chipがランダムに1つのゲームを選び、それについて3つの質問を出します。一日中誰でも同じクイズを表示し、解いたらまた遊べます。",
     "chipQuiz.ofGame":

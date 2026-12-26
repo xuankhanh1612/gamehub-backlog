@@ -6592,10 +6592,28 @@ const zh: Catalogue = {
         "圣诞贺卡",
     "nav.chip.quiz":
         "Chip 考考你",
+    "nav.chip.stickers":
+        "打印贴纸",
     "seo.chipQuiz.title":
         "Chip 考考你 — Game9K 24/7 问答",
     "seo.chipQuiz.description":
         "每天从 Game9K 手工编写的游戏中随机抽取一组「Chip 考考你」问答。不计分，想玩多少次就玩多少次。",
+    "seo.chipStickers.title":
+        "Chip 的贴纸打印 — 在笔记本、手机、盒子上预览",
+    "seo.chipStickers.description":
+        "从 Chip 的物品库里选一张图，放到笔记本、手机或盒子上，在打印前预览贴纸。不购买、不花点数，仅预览。",
+    "chip.sticker.group.garage":
+        "车库",
+    "chip.sticker.group.station":
+        "站点",
+    "chip.sticker.group.family":
+        "一家人",
+    "chip.sticker.target.laptop":
+        "笔记本电脑",
+    "chip.sticker.target.phone":
+        "手机",
+    "chip.sticker.target.box":
+        "盒子",
     "chipQuiz.lead":
         "每天，Chip 随机选一款游戏，并就此向你提出三个问题。一整天所有人看到的都是同一组问答，解完之后可以再玩。",
     "chipQuiz.ofGame":

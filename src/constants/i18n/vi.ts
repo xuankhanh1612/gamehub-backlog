@@ -6594,6 +6594,8 @@ const vi = {
         "Thiệp Giáng sinh",
     "nav.chip.quiz":
         "Chip đố bạn",
+    "nav.chip.stickers":
+        "In sticker",
     "seo.chipHolidayCard.title":
         "Thiệp Giáng sinh của Chip",
     "seo.chipHolidayCard.description":
@@ -6602,6 +6604,22 @@ const vi = {
         "Chip đố bạn — câu đố 24/7 của Game9K",
     "seo.chipQuiz.description":
         "Mỗi ngày một bộ câu đố \"Chip đố bạn\" được chọn ngẫu nhiên từ các game tự code của Game9K. Không chấm điểm, chơi lại bao nhiêu lần cũng được.",
+    "seo.chipStickers.title":
+        "In sticker của Chip — xem trước trên Laptop, Điện Thoại, hộp",
+    "seo.chipStickers.description":
+        "Chọn một hình trong kho vật phẩm của Chip và thả lên Laptop, Điện Thoại hay hộp để xem trước sticker trước khi in. Không mua, không tiêu điểm, chỉ xem trước.",
+    "chip.sticker.group.garage":
+        "Garage",
+    "chip.sticker.group.station":
+        "Trạm",
+    "chip.sticker.group.family":
+        "Họ nhà Cún",
+    "chip.sticker.target.laptop":
+        "Laptop",
+    "chip.sticker.target.phone":
+        "Điện Thoại",
+    "chip.sticker.target.box":
+        "Hộp",
     "chipQuiz.lead":
         "Mỗi ngày, Chip chọn ngẫu nhiên một game và đố bạn ba câu về nó. Cả ngày hôm nay ai vào cũng thấy cùng một bộ câu đố; giải xong có thể chơi lại.",
     "chipQuiz.ofGame":

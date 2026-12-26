@@ -6592,10 +6592,28 @@ const it: Catalogue = {
         "Cartolina di Natale",
     "nav.chip.quiz":
         "Chip ti sfida",
+    "nav.chip.stickers":
+        "Stampa adesivi",
     "seo.chipQuiz.title":
         "Chip ti sfida — quiz Game9K 24/7",
     "seo.chipQuiz.description":
         "Ogni giorno viene scelta a caso una serie di domande di \"Chip ti sfida\" dai giochi scritti a mano di Game9K. Nessun punteggio, giochi tante volte quante vuoi.",
+    "seo.chipStickers.title":
+        "La stampa degli adesivi di Chip — anteprima sul portatile, il telefono e la scatola",
+    "seo.chipStickers.description":
+        "Scegli un disegno dal inventario degli oggetti di Chip e lascialo sul portatile, sul telefono o sulla scatola per vedere un adesivo prima di stamparlo. Niente acquisti, niente punti, solo anteprima.",
+    "chip.sticker.group.garage":
+        "Garage",
+    "chip.sticker.group.station":
+        "Stazione",
+    "chip.sticker.group.family":
+        "La famiglia",
+    "chip.sticker.target.laptop":
+        "Portatile",
+    "chip.sticker.target.phone":
+        "Telefono",
+    "chip.sticker.target.box":
+        "Scatola",
     "chipQuiz.lead":
         "Ogni giorno, Chip sceglie a caso un gioco e ti fa tre domande su di esso. Durante la giornata tutti vedono le stesse domande; dopo averle risolte puoi giocare di nuovo.",
     "chipQuiz.ofGame":

@@ -6592,10 +6592,28 @@ const es: Catalogue = {
         "Tarjeta de Navidad",
     "nav.chip.quiz":
         "Chip te reta",
+    "nav.chip.stickers":
+        "Imprimir pegatinas",
     "seo.chipQuiz.title":
         "Chip te reta — preguntas de Game9K 24/7",
     "seo.chipQuiz.description":
         "Cada día se elige al azar un conjunto de preguntas de \"Chip te reta\" de los juegos hechos a mano de Game9K. Sin puntuación, juegas las veces que quieras.",
+    "seo.chipStickers.title":
+        "Impresión de pegatinas de Chip — vista previa en el portátil, el teléfono y la caja",
+    "seo.chipStickers.description":
+        "Elige un dibujo del inventario de objetos de Chip y suéltalo sobre el portátil, el teléfono o la caja para ver una pegatina antes de imprimirla. Sin comprar, sin puntos, solo vista previa.",
+    "chip.sticker.group.garage":
+        "Garaje",
+    "chip.sticker.group.station":
+        "Estación",
+    "chip.sticker.group.family":
+        "La familia",
+    "chip.sticker.target.laptop":
+        "Portátil",
+    "chip.sticker.target.phone":
+        "Teléfono",
+    "chip.sticker.target.box":
+        "Caja",
     "chipQuiz.lead":
         "Cada día, Chip elige un juego al azar y te hace tres preguntas sobre él. Durante el día todos ven las mismas preguntas; una vez resueltas, puedes volver a jugar.",
     "chipQuiz.ofGame":

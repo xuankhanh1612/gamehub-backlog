@@ -6592,6 +6592,8 @@ const en: Catalogue = {
         "Christmas card",
     "nav.chip.quiz":
         "Chip asks you",
+    "nav.chip.stickers":
+        "Print stickers",
     "seo.chipHolidayCard.title":
         "Chip's Christmas card",
     "seo.chipHolidayCard.description":
@@ -6600,6 +6602,22 @@ const en: Catalogue = {
         "Chip asks you — the 24/7 quiz of Game9K",
     "seo.chipQuiz.description":
         "Each day one \"Chip asks you\" quiz is picked at random from Game9K's own-code games. No grades, and you can play it again as often as you like.",
+    "seo.chipStickers.title":
+        "Chip's sticker printing — preview on Laptop, Phone, box",
+    "seo.chipStickers.description":
+        "Pick a picture from Chip's item inventory and drop it on the Laptop, the Phone or the box to preview a sticker before printing. No buying, no points, just a preview.",
+    "chip.sticker.group.garage":
+        "Garage",
+    "chip.sticker.group.station":
+        "Station",
+    "chip.sticker.group.family":
+        "The family",
+    "chip.sticker.target.laptop":
+        "Laptop",
+    "chip.sticker.target.phone":
+        "Phone",
+    "chip.sticker.target.box":
+        "Box",
     "chipQuiz.lead":
         "Each day, Chip picks a game at random and asks you three questions about it. Everyone who opens it today sees the same set; once solved, you can play it again.",
     "chipQuiz.ofGame":

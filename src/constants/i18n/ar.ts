@@ -6592,10 +6592,28 @@ const ar: Catalogue = {
         "بطاقة عيد الميلاد",
     "nav.chip.quiz":
         "Chip يتحدّاك",
+    "nav.chip.stickers":
+        "طبع ملصقات",
     "seo.chipQuiz.title":
         "Chip يتحدّاك — ألغاز Game9K على مدار الساعة",
     "seo.chipQuiz.description":
         "يوميًا يتم اختيار مجموعة ألغاز \"Chip يتحدّاك\" عشوائيًا من ألعاب Game9K المكتوبة يدويًا. لا توجد درجات، ويمكنك اللعب مرارًا وتكرارًا.",
+    "seo.chipStickers.title":
+        "طباعة ملصقات تشب — معاينة على الحاسوب المحمول والهاتف والصندوق",
+    "seo.chipStickers.description":
+        "اختر رسمًا من مخزون أغراض تشب وأفلته على الحاسوب المحمول أو الهاتف أو الصندوق لمشاهدة ملصق قبل الطباعة. لا شراء ولا نقاط، معاينة فقط.",
+    "chip.sticker.group.garage":
+        "المرآب",
+    "chip.sticker.group.station":
+        "المحطة",
+    "chip.sticker.group.family":
+        "العائلة",
+    "chip.sticker.target.laptop":
+        "الحاسوب المحمول",
+    "chip.sticker.target.phone":
+        "الهاتف",
+    "chip.sticker.target.box":
+        "الصندوق",
     "chipQuiz.lead":
         "كل يوم، يختار Chip لعبة عشوائيًا ويتحدّاك بثلاثة أسئلة عنها. يرى الجميع نفس الألغاز طوال اليوم، ويمكنك اللعب مرارًا بعد حلها.",
     "chipQuiz.ofGame":

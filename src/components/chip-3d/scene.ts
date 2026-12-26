@@ -8,7 +8,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export type Layout = 'family' | 'garage' | 'station';
+export type Layout = 'family' | 'garage' | 'station' | 'sticker';
 export interface Item3D {
     id: string;
     name: string;
@@ -241,7 +241,7 @@ export function createChipScene(canvas: HTMLCanvasElement, layout: Layout, items
     composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.45, 0.88));
     composer.addPass(new OutputPass());
 
-    const view = { family: { y: 0.1, r: 16, w: 16.5, phi: 1.55 }, garage: { y: 0.6, r: 13.5, w: 10, phi: 1.28 }, station: { y: -1.4, r: 17, w: 19, phi: 1.02 } }[layout];
+    const view = { family: { y: 0.1, r: 16, w: 16.5, phi: 1.55 }, garage: { y: 0.6, r: 13.5, w: 10, phi: 1.28 }, station: { y: -1.4, r: 17, w: 19, phi: 1.02 }, sticker: { y: 0.6, r: 13.5, w: 10, phi: 1.28 } }[layout];
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let theta = 0;
     let phi = view.phi;

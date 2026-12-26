@@ -6592,10 +6592,28 @@ const fr: Catalogue = {
         "Carte de Noël",
     "nav.chip.quiz":
         "Chip vous défie",
+    "nav.chip.stickers":
+        "Imprimer des autocollants",
     "seo.chipQuiz.title":
         "Chip vous défie — quizzes Game9K 24 h/24, 7 j/7",
     "seo.chipQuiz.description":
         "Chaque jour, un jeu de questions « Chip vous défie » est choisi au hasard parmi les jeux écrits à la main de Game9K. Pas de score, rejouez autant de fois que vous voulez.",
+    "seo.chipStickers.title":
+        "L'impression d'autocollants de Chip — aperçu sur l'ordinateur, le téléphone et la boîte",
+    "seo.chipStickers.description":
+        "Choisissez un dessin du stock d'objets de Chip et déposez-le sur l'ordinateur, le téléphone ou la boîte pour voir un autocollant avant de l'imprimer. Pas d'achat, pas de points, un aperçu seulement.",
+    "chip.sticker.group.garage":
+        "Garage",
+    "chip.sticker.group.station":
+        "Station",
+    "chip.sticker.group.family":
+        "La famille",
+    "chip.sticker.target.laptop":
+        "Ordinateur",
+    "chip.sticker.target.phone":
+        "Téléphone",
+    "chip.sticker.target.box":
+        "Boîte",
     "chipQuiz.lead":
         "Chaque jour, Chip choisit un jeu au hasard et vous pose trois questions dessus. Tout le monde voit les mêmes questions pendant la journée ; une fois résolues, vous pouvez rejouer.",
     "chipQuiz.ofGame":

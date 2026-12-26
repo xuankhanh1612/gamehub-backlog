@@ -15,6 +15,7 @@ import { cleanLoadout, DEFAULT_LOADOUT, loadoutKey, ownedIds } from '@/src/lib/c
 import { mendedIds, PIECES } from '@/src/lib/chip/station';
 import { vnDay } from '@/src/lib/player/ids';
 import { getMeta, readGameStat } from '@/src/lib/player/record';
+import { StickerStage } from './sticker-stage';
 import type { Item3D, Layout } from './scene';
 
 type Props = { layout: Layout; onFail: () => void };
@@ -132,6 +133,7 @@ function StationStage(props: Props) {
 }
 
 export function Stage(props: Props) {
+    if (props.layout === 'sticker') return <StickerStage onFail={props.onFail} />;
     if (props.layout === 'family') return <FamilyStage {...props} />;
     return props.layout === 'garage' ? <GarageStage {...props} /> : <StationStage {...props} />;
 }

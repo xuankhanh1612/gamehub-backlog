@@ -6592,10 +6592,28 @@ const ko: Catalogue = {
         "크리스마스 카드",
     "nav.chip.quiz":
         "Chip이 도전",
+    "nav.chip.stickers":
+        "스티커 인쇄",
     "seo.chipQuiz.title":
         "Chip이 도전 — Game9K 24/7 퀴즈",
     "seo.chipQuiz.description":
         "매일 Game9K의 손으로 만든 게임 중에서 \"Chip이 도전\" 퀴즈 세트를 무작위로 뽑습니다. 점수는 없고, 원하는 만큼 여러 번 플레이할 수 있습니다.",
+    "seo.chipStickers.title":
+        "Chip의 스티커 인쇄 — 노트북, 휴대폰, 상자에서 미리보기",
+    "seo.chipStickers.description":
+        "Chip의 아이템 보관소에서 그림을 골라 노트북, 휴대폰 또는 상자 위에 놓아 인쇄 전에 스티커를 확인하세요. 구매 없음, 포인트 없음, 미리보기만.",
+    "chip.sticker.group.garage":
+        "차고",
+    "chip.sticker.group.station":
+        "역",
+    "chip.sticker.group.family":
+        "가족",
+    "chip.sticker.target.laptop":
+        "노트북",
+    "chip.sticker.target.phone":
+        "휴대폰",
+    "chip.sticker.target.box":
+        "상자",
     "chipQuiz.lead":
         "매일 Chip이 무작위로 하나의 게임을 고르고, 그 게임에 대해 세 가지 질문을 던집니다. 하루 종일 모두가 같은 퀴즈를 보며, 풀고 나서 다시 플레이할 수 있습니다.",
     "chipQuiz.ofGame":

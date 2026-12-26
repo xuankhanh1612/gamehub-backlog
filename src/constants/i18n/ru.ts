@@ -6592,10 +6592,28 @@ const ru: Catalogue = {
         "Рождественская открытка",
     "nav.chip.quiz":
         "Chip бросает вызов",
+    "nav.chip.stickers":
+        "Напечатать стикеры",
     "seo.chipQuiz.title":
         "Chip бросает вызов — викторины Game9K 24/7",
     "seo.chipQuiz.description":
         "Ежедневно из игр Game9K, написанных вручную, случайным образом выбирается набор викторин «Chip бросает вызов». Нет оценок, играйте сколько угодно раз.",
+    "seo.chipStickers.title":
+        "Печать стикеров Чипа — предпросмотр на ноутбуке, телефоне и коробке",
+    "seo.chipStickers.description":
+        "Выберите рисунок из каталога предметов Чипа и перетащите его на ноутбук, телефон или коробку, чтобы увидеть стикер перед печатью. Без покупок, без очков, только предпросмотр.",
+    "chip.sticker.group.garage":
+        "Гараж",
+    "chip.sticker.group.station":
+        "Станция",
+    "chip.sticker.group.family":
+        "Семья",
+    "chip.sticker.target.laptop":
+        "Ноутбук",
+    "chip.sticker.target.phone":
+        "Телефон",
+    "chip.sticker.target.box":
+        "Коробка",
     "chipQuiz.lead":
         "Каждый день Chip случайно выбирает игру и задаёт три вопроса о ней. Весь день все видят одни и те же вопросы; решив их, можно играть снова.",
     "chipQuiz.ofGame":

@@ -6592,10 +6592,28 @@ const hi: Catalogue = {
         "क्रिसमस कार्ड",
     "nav.chip.quiz":
         "Chip आपको चुनौती देता है",
+    "nav.chip.stickers":
+        "स्टीकर प्रिंट करें",
     "seo.chipQuiz.title":
         "Chip आपको चुनौती देता है — Game9K 24/7 पहेलियाँ",
     "seo.chipQuiz.description":
         "रोज़ Game9K के hand-made गेमों से \"Chip आपको चुनौती देता है\" पहेलियाँ निरंक चुनकर मिलती हैं। कोई मार्क नहीं, बार-बार खेलें।",
+    "seo.chipStickers.title":
+        "Chip के स्टीकर कीप्रींट — लॅपटॉप, मोबाइल और बॉक्स पर पूर्वानुमान",
+    "seo.chipStickers.description":
+        "Chip के सामान संग्रह से कोई चित्र चुनें और लॅपटॉप, मोबाइल या बॉक्स पर छोड़ें чтобы स्टीकरप्रिंट से पहले पूर्वानुमान देखें। खरीदारी नहीं, कोई पॉइंट नहीं, केवल पूर्वानुमान।",
+    "chip.sticker.group.garage":
+        "गैरेज",
+    "chip.sticker.group.station":
+        "स्टेशन",
+    "chip.sticker.group.family":
+        "परिवार",
+    "chip.sticker.target.laptop":
+        "लॅपटॉप",
+    "chip.sticker.target.phone":
+        "मोबाइल",
+    "chip.sticker.target.box":
+        "बॉक्स",
     "chipQuiz.lead":
         "प्रतिदिन Chip एक गेम निरंक चुनकर आपसे उसमें तीन प्रश्न पूछता है। दिन भर सबको वही प्रश्न दिखते हैं; हल करने के बाद फिर खेल सकते हैं।",
     "chipQuiz.ofGame":
