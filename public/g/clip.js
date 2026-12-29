@@ -36,10 +36,27 @@
         } catch (e) { /* the game still sounds */ }
         return result;
     };
+    /**
+     * A voice that is always on and always silent, wired into the tap. A destination with no live
+     * source ships a track with no sound in it, and the muxer then waits on that sound and throws
+     * most of the picture away: a quiet round (a hidden-object or board game, or the first seconds
+     * before the game's first beep) kept only a handful of frames — measured 29/12/2026 in Chromium,
+     * 20 seconds of quiet round came back as 5-6 frames. A silent source keeps the track real, so a
+     * quiet round still records a full clip. It is at gain 0, so nothing is heard, and the game's own
+     * voices still reach the same destination as before.
+     */
+    function hush() {
+        try {
+            var src;
+            if (mixer.createConstantSource) { src = mixer.createConstantSource(); src.offset.value = 0; src.connect(mixed); }
+            else { src = mixer.createOscillator(); var quiet = mixer.createGain(); quiet.gain.value = 0; src.connect(quiet); quiet.connect(mixed); }
+            src.start();
+        } catch (e) { /* an older engine: the game's sound still rides along */ }
+    }
     function soundTrack() {
         var Audio = window.AudioContext || window.webkitAudioContext;
         if (!Audio || !connect) return null;
-        if (!mixer) { mixer = new Audio(); mixed = mixer.createMediaStreamDestination(); taps.forEach(hear); }
+        if (!mixer) { mixer = new Audio(); mixed = mixer.createMediaStreamDestination(); hush(); taps.forEach(hear); }
         if (mixer.state === 'suspended') mixer.resume();
         return mixed.stream.getAudioTracks()[0];
     }

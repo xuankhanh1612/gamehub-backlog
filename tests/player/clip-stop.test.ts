@@ -14,7 +14,10 @@ type FakeCanvas = Record<string, any>;
 function load(initialOn = '1', page: { canvases?: FakeCanvas[]; dataId?: string; pathname?: string } = {}) {
     const saved: Array<{ href: string; download: string }> = [];
     // the game's sound: fx.js-style — every voice wires itself straight to ctx.destination
-    const audioSeen: { sources: number; added: unknown[] } = { sources: 0, added: [] };
+    const audioSeen: {
+        sources: number; added: unknown[];
+        hush: number; hushOffset: number | null; hushOnTap: boolean; hushStarted: boolean;
+    } = { sources: 0, added: [], hush: 0, hushOffset: null, hushOnTap: false, hushStarted: false };
     const audioTrack = { kind: 'audio', stop() {} };
     class FakeAudioNode {
         context: any;
@@ -24,8 +27,23 @@ function load(initialOn = '1', page: { canvases?: FakeCanvas[]; dataId?: string;
     class FakeAudioContext {
         state = 'running';
         destination = new FakeAudioNode();
-        createMediaStreamDestination() { return { stream: { getAudioTracks: () => [audioTrack] } }; }
+        // what the recorder records
+        tap = { stream: { getAudioTracks: () => [audioTrack] } };
+        createMediaStreamDestination() { return this.tap; }
         createMediaStreamSource() { audioSeen.sources++; return new FakeAudioNode(); }
+        /** the always-on, always-silent voice clip.js wires into the tap */
+        createConstantSource() {
+            audioSeen.hush++;
+            const node: any = new FakeAudioNode(this);
+            node.offset = { value: -1 };
+            node.connect = (to: any) => { if (to === this.tap && node.offset.value === 0) audioSeen.hushOnTap = true; return to; };
+            node.start = () => { audioSeen.hushStarted = true; };
+            Object.defineProperty(node.offset, 'value', {
+                get: () => audioSeen.hushOffset,
+                set: (v: number) => { audioSeen.hushOffset = v; },
+            });
+            return node;
+        }
         resume() {}
     }
     const element = () => ({ style: {}, classList: { toggle() {} }, appendChild() {}, setAttribute() {}, textContent: '', hidden: false, click() {} });
@@ -262,6 +280,21 @@ test('round videos: the game sound rides along — the speakers are tapped onto 
     assert.equal(w.audioSeen().sources, 1, 'the game speakers are tapped into the mixer');
     assert.equal(w.audioSeen().added.length, 1, 'the sound track joins the recorded stream');
     assert.equal(w.audioSeen().added[0].kind, 'audio');
+});
+
+test('round videos: a quiet round still records — the sound track keeps a silent voice', () => {
+    // A destination with no live source hands the recorder a track with no sound in it; Chrome's
+    // muxer then waits on that sound and throws the picture away (measured 29/12/2026: a 20-second
+    // quiet round kept 5 frames). The tap now always has a silent voice, so the track is real.
+    const w = load('0'); // the game makes no sound at all in this round
+    w.G9KClip.toggle(); // on
+    assert.equal(w.starts(), 1, 'recording starts');
+    const seen = w.audioSeen();
+    assert.equal(seen.added.length, 1, 'the sound track still rides the tape');
+    assert.equal(seen.hush, 1, 'one silent voice is wired in');
+    assert.equal(seen.hushOffset, 0, 'the silent voice has no volume, so nothing is heard');
+    assert.equal(seen.hushOnTap, true, 'it feeds the recorded destination, never the speakers');
+    assert.equal(seen.hushStarted, true, 'it is running, so the track keeps producing sound');
 });
 
 test('round videos: round after round leaves one clip each, the newest wins', async () => {
